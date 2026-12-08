@@ -330,7 +330,7 @@
 
     let ghToken = '';
     let catalogProducts = [];
-    let formImages = []; // { src, label, isNew, base64 }
+    let formImages = [];
     let formColors = [];
 
     function utf8ToBase64(str) {
@@ -353,20 +353,20 @@
     }
 
     async function githubRequest(path, options = {}) {
-      const url = `https://api.github.com/repos/${REPO_CONFIG.owner}/${REPO_CONFIG.repo}/${path}`;
+      const cleanPath = path ? '/' + path.replace(/^\/+/, '') : '';
+      const url = `https://api.github.com/repos/${REPO_CONFIG.owner}/${REPO_CONFIG.repo}${cleanPath}`;
       const headers = {
         'Authorization': `Bearer ${ghToken}`,
         'Accept': 'application/vnd.github+json',
-        'X-GitHub-Api-Version': '2022-11-28',
         ...(options.headers || {})
       };
-      return fetch(url, { ...options, headers });
+      return fetch(url, { cache: 'no-store', ...options, headers });
     }
 
     async function verifyAndLoadCatalog() {
       const repoRes = await githubRequest('');
       if (!repoRes.ok) {
-        throw new Error('No se pudo conectar con catalogo-ej. Verifica que tu clave tenga permisos sobre este repositorio.');
+        throw new Error('No se pudo conectar con catalogo-ej. Verifica que tu clave tenga permiso sobre este repositorio.');
       }
 
       const fileRes = await githubRequest(`contents/${REPO_CONFIG.catalogFile}?ref=${REPO_CONFIG.branch}&t=${Date.now()}`);
@@ -401,6 +401,7 @@
 
       const putRes = await githubRequest(`contents/${REPO_CONFIG.catalogFile}`, {
         method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(body)
       });
 
@@ -413,6 +414,7 @@
     async function uploadImageToGitHub(filePath, base64Clean, sku) {
       const putRes = await githubRequest(`contents/${filePath}`, {
         method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           message: `Subir foto para ${sku}`,
           content: base64Clean,
