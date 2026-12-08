@@ -6,12 +6,10 @@
   <title>E&amp;J COLLECTION | Catálogo Digital Sport Elegante</title>
   <meta name="description" content="Catálogo digital de E&J COLLECTION. Ropa sport elegante con envíos a todo el Perú. Consultas directas al WhatsApp +51 906 039 435." />
 
-  <!-- Tipografía limpia -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 
-  <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
@@ -159,12 +157,10 @@
       </div>
     </div>
 
-    <!-- Barra horizontal dinámica: SOLO muestra categorías que tienen artículos creados -->
+    <!-- Barra horizontal dinámica -->
     <nav id="category-nav" aria-label="Categorías del catálogo" class="hidden bg-[#FFFFFF] border-t border-[#E5E7EB]">
       <div class="max-w-7xl mx-auto px-3 sm:px-6">
-        <div id="category-tabs" class="flex items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar py-2 text-xs sm:text-sm">
-          <!-- Renderizado dinámico -->
-        </div>
+        <div id="category-tabs" class="flex items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar py-2 text-xs sm:text-sm"></div>
       </div>
     </nav>
   </header>
@@ -242,7 +238,7 @@
     </section>
   </main>
 
-  <!-- Footer compacto (solo muestra enlaces de categorías activas) -->
+  <!-- Footer compacto -->
   <footer class="bg-[#F6F6F6] border-t border-[#E5E7EB] mt-12">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 py-7">
       <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-5">
@@ -261,10 +257,7 @@
           </p>
         </div>
 
-        <!-- Enlaces dinámicos de categorías activas -->
-        <div id="footer-categories" class="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs font-medium text-gray-600">
-          <!-- Renderizado dinámico -->
-        </div>
+        <div id="footer-categories" class="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs font-medium text-gray-600"></div>
 
         <a
           id="footer-wa-cta"
@@ -420,7 +413,8 @@
       whatsappDisplay: '+51 906 039 435',
       currency: 'S/',
       savedStorageKey: 'ej_collection_saved_items_v3',
-      catalogJsonUrl: 'productos.json'
+      catalogJsonUrl: 'productos.json',
+      analyticsNamespace: 'ej-collection-milagropqzy'
     };
 
     const PREFERRED_CATEGORY_ORDER = [
@@ -431,7 +425,6 @@
     ];
 
     const DEFAULT_PRODUCTS = [];
-
     let PRODUCTS = [];
 
     const state = {
@@ -455,6 +448,38 @@
         if (Array.isArray(parsed)) state.savedSkus = parsed;
       }
     } catch (err) {}
+
+    function getPeruDateStr() {
+      try {
+        return new Intl.DateTimeFormat('en-CA', {
+          timeZone: 'America/Lima',
+          year: 'numeric',
+          month: '2-digit',
+          day: '2-digit'
+        }).format(new Date());
+      } catch (e) {
+        return new Date().toISOString().slice(0, 10);
+      }
+    }
+
+    function trackStoreVisit() {
+      const today = getPeruDateStr();
+      const lockKey = `ej_visit_counted_${today}`;
+      try {
+        if (localStorage.getItem(lockKey)) return;
+        localStorage.setItem(lockKey, '1');
+      } catch (e) {}
+
+      const ns = CONFIG.analyticsNamespace;
+      fetch(`https://abacus.jasoncameron.dev/hit/${ns}/visitas-total`).catch(() => {});
+      fetch(`https://abacus.jasoncameron.dev/hit/${ns}/visitas-${today}`).catch(() => {});
+    }
+
+    function trackWhatsAppClick() {
+      const today = getPeruDateStr();
+      const ns = CONFIG.analyticsNamespace;
+      fetch(`https://abacus.jasoncameron.dev/hit/${ns}/wa-${today}`).catch(() => {});
+    }
 
     function getActiveCategories() {
       if (!PRODUCTS || PRODUCTS.length === 0) return [];
@@ -1202,6 +1227,12 @@
       footerPhone.textContent = CONFIG.whatsappDisplay;
 
       loadCatalogData();
+      trackStoreVisit();
+
+      document.addEventListener('click', e => {
+        const waAnchor = e.target.closest('a[href*="wa.me"]');
+        if (waAnchor) trackWhatsAppClick();
+      });
 
       const inputDesktop = document.getElementById('search-input-desktop');
       const inputMobile = document.getElementById('search-input-mobile');
