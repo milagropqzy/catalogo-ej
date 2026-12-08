@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <style>
     body {
       font-family: 'Inter', system-ui, -apple-system, sans-serif;
@@ -92,77 +92,83 @@
 
     <main class="max-w-6xl mx-auto px-4 sm:px-6 py-6 space-y-6">
 
-      <!-- SECCIÓN ANALÍTICAS Y TRÁFICO PROFESIONAL -->
-      <section class="bg-white border border-gray-200 rounded-2xl p-4 sm:p-6 shadow-sm space-y-5">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div>
+      <!-- SECCIÓN ANALÍTICA Y CONTADOR DE VISITAS -->
+      <section aria-label="Estadísticas de visitas" class="space-y-3.5">
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+          <div class="bg-white border border-gray-200 rounded-xl p-4">
+            <div class="flex items-center justify-between">
+              <p class="text-xs font-medium text-gray-500">Visitas totales</p>
+              <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+            </div>
+            <p id="visits-total" class="text-2xl font-extrabold text-gray-900 mt-1.5">—</p>
+            <p class="text-[11px] text-gray-400 mt-0.5">Historial acumulado</p>
+          </div>
+
+          <div class="bg-white border border-gray-200 rounded-xl p-4">
+            <p class="text-xs font-medium text-gray-500">Visitas hoy</p>
+            <p id="visits-today" class="text-2xl font-extrabold text-[#16A34A] mt-1.5">—</p>
+            <p id="visits-today-date" class="text-[11px] text-gray-400 mt-0.5">Hora Perú</p>
+          </div>
+
+          <div class="bg-white border border-gray-200 rounded-xl p-4">
+            <p class="text-xs font-medium text-gray-500">Últimos 7 días</p>
+            <p id="visits-7d" class="text-2xl font-extrabold text-gray-900 mt-1.5">—</p>
+            <p class="text-[11px] text-gray-400 mt-0.5">Tráfico semanal</p>
+          </div>
+
+          <div class="bg-white border border-gray-200 rounded-xl p-4">
+            <p class="text-xs font-medium text-gray-500">Clics a WhatsApp</p>
+            <p id="visits-wa" class="text-2xl font-extrabold text-gray-900 mt-1.5">—</p>
+            <p id="visits-conversion" class="text-[11px] text-gray-400 mt-0.5">Consultas de clientes</p>
+          </div>
+        </div>
+
+        <!-- GRÁFICA DIARIA -->
+        <div class="bg-white border border-gray-200 rounded-xl p-4 sm:p-5 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 class="text-sm sm:text-base font-bold text-gray-900">Tráfico de Visitas por Día</h2>
+              <p id="chart-subtitle" class="text-xs text-gray-500 mt-0.5">Cargando actividad reciente...</p>
+            </div>
+
             <div class="flex items-center gap-2">
-              <span class="inline-block w-2 h-2 rounded-full bg-[#16A34A] animate-pulse"></span>
-              <h2 class="text-base sm:text-lg font-extrabold text-gray-900">Analíticas de Visitas</h2>
+              <div class="inline-flex rounded-lg border border-gray-200 bg-gray-50 p-0.5 text-xs font-semibold">
+                <button
+                  id="range-7-btn"
+                  type="button"
+                  onclick="changeAnalyticsRange(7)"
+                  class="px-3 py-1 rounded-md bg-gray-900 text-white transition"
+                >
+                  7 días
+                </button>
+                <button
+                  id="range-14-btn"
+                  type="button"
+                  onclick="changeAnalyticsRange(14)"
+                  class="px-3 py-1 rounded-md text-gray-600 hover:text-gray-900 transition"
+                >
+                  14 días
+                </button>
+              </div>
+
+              <button
+                id="refresh-analytics-btn"
+                type="button"
+                onclick="loadAnalytics(currentAnalyticsDays)"
+                class="px-3 py-1.5 rounded-lg border border-gray-300 bg-white hover:bg-gray-50 text-xs font-semibold text-gray-700 transition"
+              >
+                ↻ Actualizar
+              </button>
             </div>
-            <p class="text-xs text-gray-500 mt-0.5">
-              Tráfico diario de tu catálogo e interacciones hacia WhatsApp (horario Perú).
-            </p>
           </div>
 
-          <div class="flex items-center gap-2">
-            <select
-              id="analytics-range-select"
-              onchange="loadAnalytics(Number(this.value))"
-              aria-label="Rango de días"
-              class="px-3 py-1.5 rounded-lg border border-gray-300 bg-white text-xs font-semibold text-gray-800 focus:outline-none focus:border-gray-900"
-            >
-              <option value="7" selected>Últimos 7 días</option>
-              <option value="14">Últimos 14 días</option>
-              <option value="30">Últimos 30 días</option>
-            </select>
-
-            <button
-              id="refresh-analytics-btn"
-              type="button"
-              onclick="loadAnalytics(Number(document.getElementById('analytics-range-select').value))"
-              class="px-3 py-1.5 rounded-lg border border-gray-300 bg-gray-50 hover:bg-gray-100 text-xs font-semibold text-gray-800 transition"
-            >
-              ↻ Actualizar
-            </button>
-          </div>
-        </div>
-
-        <!-- 4 Tarjetas KPI -->
-        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
-          <div class="bg-gray-50 border border-gray-200 rounded-xl p-3.5 sm:p-4">
-            <div class="flex items-center justify-between gap-1">
-              <p class="text-xs font-medium text-gray-500">Visitas Hoy</p>
-              <span id="kpi-today-badge" class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-gray-200 text-gray-700">Hoy</span>
-            </div>
-            <p id="kpi-today" class="text-2xl font-extrabold text-gray-900 mt-1.5">-</p>
-          </div>
-
-          <div class="bg-gray-50 border border-gray-200 rounded-xl p-3.5 sm:p-4">
-            <p id="kpi-period-label" class="text-xs font-medium text-gray-500">Visitas (7 días)</p>
-            <p id="kpi-period" class="text-2xl font-extrabold text-gray-900 mt-1.5">-</p>
-          </div>
-
-          <div class="bg-gray-50 border border-gray-200 rounded-xl p-3.5 sm:p-4">
-            <p class="text-xs font-medium text-gray-500">Visitas Totales</p>
-            <p id="kpi-alltime" class="text-2xl font-extrabold text-gray-900 mt-1.5">-</p>
-          </div>
-
-          <div class="bg-emerald-50/70 border border-emerald-200 rounded-xl p-3.5 sm:p-4">
-            <p id="kpi-wa-label" class="text-xs font-medium text-emerald-800">Clics WhatsApp (7d)</p>
-            <p id="kpi-wa" class="text-2xl font-extrabold text-[#16A34A] mt-1.5">-</p>
-          </div>
-        </div>
-
-        <!-- Gráfica -->
-        <div class="border border-gray-200 rounded-xl p-3 sm:p-4 bg-white">
-          <div class="relative h-60 sm:h-72 w-full">
+          <div class="relative h-60 sm:h-64 w-full">
             <canvas id="visits-chart"></canvas>
           </div>
         </div>
       </section>
 
-      <!-- Métricas de Catálogo -->
+      <!-- MÉTRICAS DE CATÁLOGO -->
       <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
         <div class="bg-white border border-gray-200 rounded-xl p-4">
           <p class="text-xs font-medium text-gray-500">Prendas publicadas</p>
@@ -320,4 +326,791 @@
         <div class="bg-gray-50 border border-gray-200 rounded-xl p-3.5 space-y-2.5">
           <div class="flex items-center justify-between">
             <span class="text-xs font-bold text-gray-900">Colores disponibles</span>
-            <span class="text-[11px] text-gray-500
+            <span class="text-[11px] text-gray-500">Toca un color rápido o agrega uno</span>
+          </div>
+
+          <div id="preset-colors" class="flex flex-wrap gap-1.5"></div>
+
+          <div class="flex items-center gap-2 pt-1">
+            <input id="custom-color-hex" type="color" value="#111827" class="w-9 h-9 rounded border border-gray-300 cursor-pointer p-0.5 bg-white" />
+            <input id="custom-color-name" type="text" placeholder="Nombre del color (Ej: Vino)" class="flex-1 px-3 py-1.5 border border-gray-300 rounded-lg text-xs bg-white" />
+            <button type="button" onclick="addCustomColor()" class="px-3 py-1.5 rounded-lg bg-gray-900 text-white text-xs font-semibold hover:bg-gray-800">
+              Agregar
+            </button>
+          </div>
+
+          <div id="selected-colors-list" class="flex flex-wrap gap-1.5 pt-1"></div>
+        </div>
+
+        <!-- Descripción y detalles -->
+        <div>
+          <label for="field-summary" class="block text-xs font-semibold text-gray-700 mb-1">Descripción breve</label>
+          <textarea id="field-summary" rows="2" placeholder="Describe la caída, estilo o ocasión ideal de la prenda..." class="w-full px-3 py-2 border border-gray-300 rounded-lg text-xs focus:outline-none focus:border-gray-900"></textarea>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <div>
+            <label for="field-fabric" class="block text-xs font-semibold text-gray-700 mb-1">Tela</label>
+            <input id="field-fabric" type="text" placeholder="Ej: Crepé sastrero" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-xs focus:outline-none focus:border-gray-900" />
+          </div>
+          <div>
+            <label for="field-cut" class="block text-xs font-semibold text-gray-700 mb-1">Corte</label>
+            <input id="field-cut" type="text" placeholder="Ej: Entallado moderno" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-xs focus:outline-none focus:border-gray-900" />
+          </div>
+          <div>
+            <label for="field-fit" class="block text-xs font-semibold text-gray-700 mb-1">Calce</label>
+            <input id="field-fit" type="text" placeholder="Ej: Regular cómodo" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-xs focus:outline-none focus:border-gray-900" />
+          </div>
+        </div>
+      </form>
+
+      <div class="px-5 py-3.5 border-t border-gray-200 bg-gray-50 flex items-center justify-end gap-2">
+        <button type="button" onclick="closeProductForm()" class="px-4 py-2 rounded-lg border border-gray-300 bg-white text-xs font-semibold text-gray-700 hover:bg-gray-100">
+          Cancelar
+        </button>
+        <button
+          id="save-product-btn"
+          type="button"
+          onclick="submitProductForm()"
+          class="px-5 py-2 rounded-lg bg-[#16A34A] hover:bg-[#15803D] text-white text-xs sm:text-sm font-bold transition"
+        >
+          Guardar y Publicar en la Web
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast-box" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <script>
+    const REPO_CONFIG = {
+      owner: 'milagropqzy',
+      repo: 'catalogo-ej',
+      branch: 'main',
+      catalogFile: 'productos.json',
+      tokenStorageKey: 'ej_admin_token_catalogo_ej_v1',
+      publicUrl: 'https://milagropqzy.github.io/catalogo-ej/',
+      analyticsNamespace: 'ej-collection-milagropqzy'
+    };
+
+    const PRESET_COLORS = [
+      { name: 'Negro', hex: '#111827' },
+      { name: 'Blanco', hex: '#FFFFFF' },
+      { name: 'Marfil', hex: '#F8F5F0' },
+      { name: 'Beige Arena', hex: '#D8C7B4' },
+      { name: 'Camel', hex: '#B47B48' },
+      { name: 'Azul Marino', hex: '#1E293B' },
+      { name: 'Rojo', hex: '#DC2626' },
+      { name: 'Vino', hex: '#7F1D1D' },
+      { name: 'Rosa Palo', hex: '#E5C3C6' },
+      { name: 'Gris Carbón', hex: '#4B5563' }
+    ];
+
+    let ghToken = '';
+    let catalogProducts = [];
+    let formImages = [];
+    let formColors = [];
+    let visitsChartInstance = null;
+    let currentAnalyticsDays = 7;
+
+    function utf8ToBase64(str) {
+      return btoa(unescape(encodeURIComponent(str)));
+    }
+
+    function base64ToUtf8(b64) {
+      return decodeURIComponent(escape(atob(b64.replace(/\n/g, ''))));
+    }
+
+    function showToast(msg, isError = false) {
+      const box = document.getElementById('toast-box');
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto px-4 py-2.5 rounded-xl text-xs font-semibold text-white shadow-lg ${
+        isError ? 'bg-red-600' : 'bg-gray-900'
+      }`;
+      el.textContent = msg;
+      box.appendChild(el);
+      setTimeout(() => el.remove(), 3500);
+    }
+
+    function getPeruDateInfo(daysAgo = 0) {
+      const now = new Date();
+      const utcMs = now.getTime() + now.getTimezoneOffset() * 60000;
+      const peruDate = new Date(utcMs - 5 * 3600000 - daysAgo * 86400000);
+      const y = peruDate.getFullYear();
+      const m = String(peruDate.getMonth() + 1).padStart(2, '0');
+      const d = String(peruDate.getDate()).padStart(2, '0');
+      const monthsShort = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+      return {
+        key: `${y}-${m}-${d}`,
+        label: `${Number(d)} ${monthsShort[peruDate.getMonth()]}`
+      };
+    }
+
+    async function fetchAbacusValue(counterKey) {
+      try {
+        const res = await fetch(`https://abacus.jasoncameron.dev/get/${REPO_CONFIG.analyticsNamespace}/${counterKey}`, {
+          cache: 'no-store'
+        });
+        if (!res.ok) return 0;
+        const data = await res.json();
+        return Number(data.value) || 0;
+      } catch (err) {
+        return 0;
+      }
+    }
+
+    function changeAnalyticsRange(days) {
+      currentAnalyticsDays = days;
+      const btn7 = document.getElementById('range-7-btn');
+      const btn14 = document.getElementById('range-14-btn');
+
+      if (days === 7) {
+        btn7.className = 'px-3 py-1 rounded-md bg-gray-900 text-white transition';
+        btn14.className = 'px-3 py-1 rounded-md text-gray-600 hover:text-gray-900 transition';
+      } else {
+        btn14.className = 'px-3 py-1 rounded-md bg-gray-900 text-white transition';
+        btn7.className = 'px-3 py-1 rounded-md text-gray-600 hover:text-gray-900 transition';
+      }
+
+      loadAnalytics(days);
+    }
+
+    async function loadAnalytics(days = 7) {
+      const refreshBtn = document.getElementById('refresh-analytics-btn');
+      if (refreshBtn) {
+        refreshBtn.disabled = true;
+        refreshBtn.textContent = 'Cargando...';
+      }
+
+      const daysList = [];
+      for (let i = days - 1; i >= 0; i--) {
+        daysList.push(getPeruDateInfo(i));
+      }
+
+      const [totalVisits, waClicks, ...dailyValues] = await Promise.all([
+        fetchAbacusValue('total'),
+        fetchAbacusValue('wa-clicks'),
+        ...daysList.map(d => fetchAbacusValue(`day-${d.key}`))
+      ]);
+
+      const todayVisits = dailyValues[dailyValues.length - 1] || 0;
+      const last7Sum = dailyValues.slice(-7).reduce((acc, v) => acc + v, 0);
+      const conversionRate = totalVisits > 0
+        ? `${Math.min(100, Math.round((waClicks / totalVisits) * 100))}% interés`
+        : 'Sin visitas aún';
+
+      document.getElementById('visits-total').textContent = totalVisits.toLocaleString('es-PE');
+      document.getElementById('visits-today').textContent = todayVisits.toLocaleString('es-PE');
+      document.getElementById('visits-today-date').textContent = `Hoy (${daysList[daysList.length - 1].label})`;
+      document.getElementById('visits-7d').textContent = last7Sum.toLocaleString('es-PE');
+      document.getElementById('visits-wa').textContent = waClicks.toLocaleString('es-PE');
+      document.getElementById('visits-conversion').textContent = conversionRate;
+
+      document.getElementById('chart-subtitle').textContent =
+        `Del ${daysList[0].label} al ${daysList[daysList.length - 1].label} · Actualizado en tiempo real`;
+
+      renderVisitsChart(
+        daysList.map(d => d.label),
+        dailyValues
+      );
+
+      if (refreshBtn) {
+        refreshBtn.disabled = false;
+        refreshBtn.textContent = '↻ Actualizar';
+      }
+    }
+
+    function renderVisitsChart(labels, values) {
+      const canvas = document.getElementById('visits-chart');
+      if (!canvas || typeof Chart === 'undefined') return;
+
+      const ctx = canvas.getContext('2d');
+      const gradient = ctx.createLinearGradient(0, 0, 0, 240);
+      gradient.addColorStop(0, 'rgba(22, 163, 74, 0.24)');
+      gradient.addColorStop(1, 'rgba(22, 163, 74, 0.0)');
+
+      if (visitsChartInstance) {
+        visitsChartInstance.destroy();
+      }
+
+      visitsChartInstance = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels,
+          datasets: [{
+            label: 'Visitas',
+            data: values,
+            borderColor: '#16A34A',
+            backgroundColor: gradient,
+            borderWidth: 2.5,
+            fill: true,
+            tension: 0.35,
+            pointBackgroundColor: '#111827',
+            pointBorderColor: '#FFFFFF',
+            pointBorderWidth: 2,
+            pointRadius: 4,
+            pointHoverRadius: 6
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              backgroundColor: '#111827',
+              titleFont: { family: 'Inter', size: 12, weight: '700' },
+              bodyFont: { family: 'Inter', size: 12 },
+              padding: 10,
+              cornerRadius: 8,
+              displayColors: false,
+              callbacks: {
+                label: ctxItem => `${ctxItem.parsed.y} ${ctxItem.parsed.y === 1 ? 'visita' : 'visitas'}`
+              }
+            }
+          },
+          scales: {
+            x: {
+              grid: { display: false },
+              ticks: {
+                color: '#6B7280',
+                font: { family: 'Inter', size: 11, weight: '500' }
+              }
+            },
+            y: {
+              beginAtZero: true,
+              border: { display: false },
+              grid: { color: '#F3F4F6' },
+              ticks: {
+                precision: 0,
+                color: '#6B7280',
+                font: { family: 'Inter', size: 11 }
+              }
+            }
+          }
+        }
+      });
+    }
+
+    async function githubRequest(path, options = {}) {
+      const cleanPath = path ? '/' + path.replace(/^\/+/, '') : '';
+      const url = `https://api.github.com/repos/${REPO_CONFIG.owner}/${REPO_CONFIG.repo}${cleanPath}`;
+      const headers = {
+        'Authorization': `Bearer ${ghToken}`,
+        'Accept': 'application/vnd.github+json',
+        ...(options.headers || {})
+      };
+      return fetch(url, { cache: 'no-store', ...options, headers });
+    }
+
+    async function verifyAndLoadCatalog() {
+      const repoRes = await githubRequest('');
+      if (!repoRes.ok) {
+        throw new Error('No se pudo conectar con catalogo-ej. Verifica que tu clave tenga permiso sobre este repositorio.');
+      }
+
+      const fileRes = await githubRequest(`contents/${REPO_CONFIG.catalogFile}?ref=${REPO_CONFIG.branch}&t=${Date.now()}`);
+      if (fileRes.status === 404) {
+        catalogProducts = [];
+        return;
+      }
+      if (!fileRes.ok) {
+        throw new Error('Error al leer productos.json desde GitHub.');
+      }
+
+      const fileData = await fileRes.json();
+      const decoded = base64ToUtf8(fileData.content);
+      const parsed = JSON.parse(decoded);
+      catalogProducts = Array.isArray(parsed) ? parsed : (parsed.products || []);
+    }
+
+    async function saveCatalogToGitHub(commitMessage) {
+      let currentSha = null;
+      const checkRes = await githubRequest(`contents/${REPO_CONFIG.catalogFile}?ref=${REPO_CONFIG.branch}&t=${Date.now()}`);
+      if (checkRes.ok) {
+        const existing = await checkRes.json();
+        currentSha = existing.sha;
+      }
+
+      const body = {
+        message: commitMessage,
+        content: utf8ToBase64(JSON.stringify(catalogProducts, null, 2)),
+        branch: REPO_CONFIG.branch
+      };
+      if (currentSha) body.sha = currentSha;
+
+      const putRes = await githubRequest(`contents/${REPO_CONFIG.catalogFile}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body)
+      });
+
+      if (!putRes.ok) {
+        const errData = await putRes.json().catch(() => ({}));
+        throw new Error(errData.message || 'No se pudo guardar productos.json en GitHub.');
+      }
+    }
+
+    async function uploadImageToGitHub(filePath, base64Clean, sku) {
+      const putRes = await githubRequest(`contents/${filePath}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          message: `Subir foto para ${sku}`,
+          content: base64Clean,
+          branch: REPO_CONFIG.branch
+        })
+      });
+
+      if (!putRes.ok) {
+        const errData = await putRes.json().catch(() => ({}));
+        throw new Error(errData.message || 'Error al subir una de las imágenes.');
+      }
+    }
+
+    function compressImageFile(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = e => {
+          const img = new Image();
+          img.onload = () => {
+            const maxW = 900;
+            let w = img.width;
+            let h = img.height;
+            if (w > maxW) {
+              h = Math.round((h * maxW) / w);
+              w = maxW;
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, w, h);
+            const dataUrl = canvas.toDataURL('image/jpeg', 0.84);
+            const base64Clean = dataUrl.split(',')[1];
+            resolve({ previewUrl: dataUrl, base64Clean });
+          };
+          img.onerror = reject;
+          img.src = e.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function renderDashboard() {
+      document.getElementById('stat-total').textContent = catalogProducts.length;
+
+      const offersCount = catalogProducts.filter(
+        p => p.oldPrice && Number(p.oldPrice) > Number(p.price)
+      ).length;
+      document.getElementById('stat-offers').textContent = offersCount;
+
+      const cats = [...new Set(catalogProducts.map(p => p.category).filter(Boolean))];
+      document.getElementById('stat-categories').textContent = cats.length > 0
+        ? cats.join(' · ')
+        : 'Ninguna todavía (agrega tu primera prenda)';
+
+      const listEl = document.getElementById('admin-products-list');
+      const emptyEl = document.getElementById('admin-empty-state');
+
+      if (catalogProducts.length === 0) {
+        listEl.innerHTML = '';
+        emptyEl.classList.remove('hidden');
+        return;
+      }
+
+      emptyEl.classList.add('hidden');
+
+      listEl.innerHTML = catalogProducts.map((p, idx) => {
+        const rawSrc = (p.images && p.images[0] && p.images[0].src) || '';
+        const imgSrc = rawSrc.startsWith('http')
+          ? rawSrc
+          : (rawSrc ? `${REPO_CONFIG.publicUrl}${rawSrc}` : 'https://placehold.co/400x500/F3F4F6/111827?text=Sin+Foto');
+
+        return `
+          <div class="bg-white border border-gray-200 rounded-xl overflow-hidden flex flex-col justify-between">
+            <div>
+              <div class="aspect-[4/3] bg-gray-100 relative overflow-hidden">
+                <img src="${imgSrc}" alt="${p.name}" onerror="this.src='https://placehold.co/400x500/F3F4F6/111827?text=Foto'" class="w-full h-full object-cover" />
+                <span class="absolute top-2 left-2 px-2 py-0.5 rounded bg-white/95 border border-gray-200 text-[11px] font-semibold text-gray-800">
+                  ${p.category}
+                </span>
+              </div>
+              <div class="p-4 space-y-1">
+                <p class="text-[11px] font-mono text-gray-400">SKU: ${p.sku}</p>
+                <h3 class="text-sm font-bold text-gray-900 line-clamp-1">${p.name}</h3>
+                <div class="flex items-baseline gap-2 pt-0.5">
+                  <span class="text-base font-extrabold text-gray-900">S/ ${Number(p.price).toFixed(2)}</span>
+                  ${p.oldPrice && Number(p.oldPrice) > Number(p.price)
+                    ? `<span class="text-xs text-gray-400 line-through">S/ ${Number(p.oldPrice).toFixed(2)}</span>`
+                    : ''}
+                </div>
+                <p class="text-[11px] text-gray-500 pt-1">
+                  Tallas: ${(p.sizes || []).join(', ') || '-'} · Colores: ${(p.colors || []).map(c => c.name).join(', ') || '-'}
+                </p>
+              </div>
+            </div>
+
+            <div class="px-4 py-3 bg-gray-50 border-t border-gray-200 grid grid-cols-2 gap-2">
+              <button type="button" onclick="openProductForm(${idx})" class="py-1.5 px-3 rounded-lg bg-white border border-gray-300 hover:border-gray-900 text-xs font-bold text-gray-800 transition">
+                Editar
+              </button>
+              <button type="button" onclick="deleteProduct(${idx})" class="py-1.5 px-3 rounded-lg bg-red-50 border border-red-200 hover:bg-red-100 text-xs font-bold text-red-600 transition">
+                Eliminar
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderPresetColors() {
+      const container = document.getElementById('preset-colors');
+      container.innerHTML = PRESET_COLORS.map(c => `
+        <button
+          type="button"
+          onclick="togglePresetColor('${c.name}', '${c.hex}')"
+          class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white border border-gray-300 hover:border-gray-900 text-[11px] font-medium text-gray-800"
+        >
+          <span class="w-3 h-3 rounded-full border border-gray-300" style="background:${c.hex}"></span>
+          ${c.name}
+        </button>
+      `).join('');
+    }
+
+    function renderSelectedColors() {
+      const list = document.getElementById('selected-colors-list');
+      if (formColors.length === 0) {
+        list.innerHTML = '<span class="text-[11px] text-gray-400">Ningún color seleccionado aún.</span>';
+        return;
+      }
+      list.innerHTML = formColors.map((c, i) => `
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-gray-900 text-white text-[11px] font-semibold">
+          <span class="w-2.5 h-2.5 rounded-full border border-white/40" style="background:${c.hex}"></span>
+          ${c.name}
+          <button type="button" onclick="removeFormColor(${i})" class="ml-1 text-gray-300 hover:text-white">✕</button>
+        </span>
+      `).join('');
+    }
+
+    function togglePresetColor(name, hex) {
+      const exists = formColors.findIndex(c => c.name.toLowerCase() === name.toLowerCase());
+      if (exists >= 0) {
+        formColors.splice(exists, 1);
+      } else {
+        formColors.push({ name, hex });
+      }
+      renderSelectedColors();
+    }
+
+    function addCustomColor() {
+      const nameInput = document.getElementById('custom-color-name');
+      const hexInput = document.getElementById('custom-color-hex');
+      const name = nameInput.value.trim();
+      if (!name) return;
+      formColors.push({ name, hex: hexInput.value });
+      nameInput.value = '';
+      renderSelectedColors();
+    }
+
+    function removeFormColor(idx) {
+      formColors.splice(idx, 1);
+      renderSelectedColors();
+    }
+
+    function renderPhotoPreviews() {
+      const box = document.getElementById('photo-previews');
+      box.innerHTML = formImages.map((img, idx) => {
+        const displaySrc = img.isNew
+          ? img.previewUrl
+          : (img.src.startsWith('http') ? img.src : `${REPO_CONFIG.publicUrl}${img.src}`);
+        return `
+          <div class="relative aspect-[3/4] rounded-lg overflow-hidden border border-gray-300 bg-white">
+            <img src="${displaySrc}" class="w-full h-full object-cover" />
+            <button
+              type="button"
+              onclick="removeFormPhoto(${idx})"
+              class="absolute top-1 right-1 w-5 h-5 rounded-full bg-red-600 text-white text-[10px] font-bold flex items-center justify-center"
+            >
+              ✕
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function removeFormPhoto(idx) {
+      formImages.splice(idx, 1);
+      renderPhotoPreviews();
+    }
+
+    function onCategorySelectChange() {
+      const sel = document.getElementById('field-category-select');
+      const custom = document.getElementById('field-category-custom');
+      custom.classList.toggle('hidden', sel.value !== '__NEW__');
+    }
+
+    function openProductForm(editIndex = -1) {
+      document.getElementById('edit-index').value = editIndex;
+      document.getElementById('photo-file-input').value = '';
+      renderPresetColors();
+
+      const catSelect = document.getElementById('field-category-select');
+      const catCustom = document.getElementById('field-category-custom');
+      catCustom.classList.add('hidden');
+      catCustom.value = '';
+
+      if (editIndex >= 0) {
+        const p = catalogProducts[editIndex];
+        document.getElementById('modal-form-title').textContent = 'Editar Prenda';
+        document.getElementById('field-name').value = p.name || '';
+        document.getElementById('field-sku').value = p.sku || '';
+        document.getElementById('field-price').value = p.price || '';
+        document.getElementById('field-old-price').value = p.oldPrice || '';
+        document.getElementById('field-tag').value = p.tag || '';
+        document.getElementById('field-summary').value = p.summary || '';
+        document.getElementById('field-fabric').value = (p.specs && p.specs.fabric) || '';
+        document.getElementById('field-cut').value = (p.specs && p.specs.cut) || '';
+        document.getElementById('field-fit').value = (p.specs && p.specs.fit) || '';
+
+        const standardCats = ['Conjuntos', 'Blazers y Sacos', 'Camisas y Blusas', 'Pantalones'];
+        if (standardCats.includes(p.category)) {
+          catSelect.value = p.category;
+        } else {
+          catSelect.value = '__NEW__';
+          catCustom.classList.remove('hidden');
+          catCustom.value = p.category || '';
+        }
+
+        document.querySelectorAll('input[name="size-opt"]').forEach(cb => {
+          cb.checked = (p.sizes || []).includes(cb.value);
+        });
+
+        formColors = JSON.parse(JSON.stringify(p.colors || []));
+        formImages = (p.images || []).map(img => ({
+          src: img.src,
+          label: img.label || 'Vista',
+          isNew: false
+        }));
+      } else {
+        document.getElementById('modal-form-title').textContent = 'Agregar Nueva Prenda';
+        const nextNum = String(catalogProducts.length + 1).padStart(3, '0');
+        document.getElementById('field-name').value = '';
+        document.getElementById('field-sku').value = `EJ-${nextNum}`;
+        catSelect.value = 'Conjuntos';
+        document.getElementById('field-tag').value = 'NUEVO';
+        document.getElementById('field-price').value = '';
+        document.getElementById('field-old-price').value = '';
+        document.getElementById('field-summary').value = '';
+        document.getElementById('field-fabric').value = '';
+        document.getElementById('field-cut').value = '';
+        document.getElementById('field-fit').value = '';
+
+        document.querySelectorAll('input[name="size-opt"]').forEach(cb => {
+          cb.checked = ['S', 'M', 'L'].includes(cb.value);
+        });
+
+        formColors = [{ name: 'Negro', hex: '#111827' }];
+        formImages = [];
+      }
+
+      renderSelectedColors();
+      renderPhotoPreviews();
+
+      const modal = document.getElementById('form-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeProductForm() {
+      const modal = document.getElementById('form-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    async function submitProductForm() {
+      const btn = document.getElementById('save-product-btn');
+      const editIndex = Number(document.getElementById('edit-index').value);
+
+      const name = document.getElementById('field-name').value.trim();
+      const sku = document.getElementById('field-sku').value.trim().toUpperCase();
+      const price = parseFloat(document.getElementById('field-price').value);
+      const oldPriceRaw = parseFloat(document.getElementById('field-old-price').value);
+      const oldPrice = !isNaN(oldPriceRaw) && oldPriceRaw > price ? oldPriceRaw : null;
+
+      const catSelect = document.getElementById('field-category-select').value;
+      const category = catSelect === '__NEW__'
+        ? document.getElementById('field-category-custom').value.trim()
+        : catSelect;
+
+      if (!name || !sku || isNaN(price) || !category) {
+        showToast('Completa nombre, SKU, categoría y precio.', true);
+        return;
+      }
+
+      if (formImages.length === 0) {
+        showToast('Sube al menos 1 foto de la prenda.', true);
+        return;
+      }
+
+      const sizes = Array.from(document.querySelectorAll('input[name="size-opt"]:checked')).map(cb => cb.value);
+      if (sizes.length === 0) {
+        showToast('Marca al menos 1 talla disponible.', true);
+        return;
+      }
+
+      const colors = formColors.length > 0 ? formColors : [{ name: 'Único', hex: '#111827' }];
+      const tag = document.getElementById('field-tag').value || null;
+      const summary = document.getElementById('field-summary').value.trim();
+      const fabric = document.getElementById('field-fabric').value.trim() || 'Sastrera de calidad';
+      const cut = document.getElementById('field-cut').value.trim() || 'Sport elegante';
+      const fit = document.getElementById('field-fit').value.trim() || 'Calce estándar';
+
+      btn.disabled = true;
+      btn.textContent = 'Subiendo fotos y guardando...';
+
+      try {
+        const finalImages = [];
+        const stamp = Date.now();
+
+        for (let i = 0; i < formImages.length; i++) {
+          const item = formImages[i];
+          if (item.isNew) {
+            const safeSku = sku.replace(/[^A-Z0-9_-]/gi, '');
+            const filePath = `images/${safeSku}-${stamp}-${i + 1}.jpg`;
+            await uploadImageToGitHub(filePath, item.base64Clean, sku);
+            finalImages.push({
+              src: filePath,
+              label: i === 0 ? 'Vista frontal' : `Vista ${i + 1}`
+            });
+          } else {
+            finalImages.push({ src: item.src, label: item.label || `Vista ${i + 1}` });
+          }
+        }
+
+        const productObj = {
+          sku,
+          name,
+          category,
+          price,
+          oldPrice,
+          tag,
+          images: finalImages,
+          colors,
+          sizes,
+          summary,
+          highlights: [],
+          specs: {
+            fabric,
+            cut,
+            colors: colors.map(c => c.name).join(', '),
+            fit
+          }
+        };
+
+        if (editIndex >= 0) {
+          catalogProducts[editIndex] = productObj;
+        } else {
+          catalogProducts.unshift(productObj);
+        }
+
+        await saveCatalogToGitHub(editIndex >= 0 ? `Actualizar ${sku}` : `Agregar ${sku}`);
+
+        renderDashboard();
+        closeProductForm();
+        showToast('¡Prenda publicada! En ~30 segundos se verá en tu tienda.');
+      } catch (err) {
+        showToast(err.message || 'Ocurrió un error al guardar.', true);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Guardar y Publicar en la Web';
+      }
+    }
+
+    async function deleteProduct(idx) {
+      const target = catalogProducts[idx];
+      if (!target) return;
+      if (!confirm(`¿Seguro que deseas eliminar "${target.name}" (${target.sku}) de tu catálogo?`)) return;
+
+      try {
+        catalogProducts.splice(idx, 1);
+        await saveCatalogToGitHub(`Eliminar ${target.sku}`);
+        renderDashboard();
+        showToast('Prenda eliminada del catálogo.');
+      } catch (err) {
+        showToast(err.message || 'No se pudo eliminar.', true);
+      }
+    }
+
+    function logout() {
+      localStorage.removeItem(REPO_CONFIG.tokenStorageKey);
+      ghToken = '';
+      document.getElementById('dashboard-screen').classList.add('hidden');
+      document.getElementById('login-screen').classList.remove('hidden');
+    }
+
+    document.getElementById('photo-file-input').addEventListener('change', async e => {
+      const files = Array.from(e.target.files || []);
+      for (const f of files) {
+        try {
+          const compressed = await compressImageFile(f);
+          formImages.push({
+            previewUrl: compressed.previewUrl,
+            base64Clean: compressed.base64Clean,
+            label: 'Vista',
+            isNew: true
+          });
+        } catch (err) {
+          showToast('No se pudo procesar una imagen.', true);
+        }
+      }
+      renderPhotoPreviews();
+    });
+
+    document.getElementById('login-form').addEventListener('submit', async e => {
+      e.preventDefault();
+      const input = document.getElementById('token-input');
+      const errBox = document.getElementById('login-error');
+      const btn = document.getElementById('login-submit-btn');
+
+      ghToken = input.value.trim();
+      errBox.classList.add('hidden');
+      btn.disabled = true;
+      btn.textContent = 'Verificando acceso...';
+
+      try {
+        await verifyAndLoadCatalog();
+        localStorage.setItem(REPO_CONFIG.tokenStorageKey, ghToken);
+        document.getElementById('login-screen').classList.add('hidden');
+        document.getElementById('dashboard-screen').classList.remove('hidden');
+        renderDashboard();
+        loadAnalytics(currentAnalyticsDays);
+      } catch (err) {
+        errBox.textContent = err.message;
+        errBox.classList.remove('hidden');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Entrar al Panel';
+      }
+    });
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      const saved = localStorage.getItem(REPO_CONFIG.tokenStorageKey);
+      if (saved) {
+        ghToken = saved;
+        try {
+          await verifyAndLoadCatalog();
+          document.getElementById('login-screen').classList.add('hidden');
+          document.getElementById('dashboard-screen').classList.remove('hidden');
+          renderDashboard();
+          loadAnalytics(currentAnalyticsDays);
+        } catch (err) {
+          localStorage.removeItem(REPO_CONFIG.tokenStorageKey);
+        }
+      }
+    });
+  </script>
+</body>
+</html>
