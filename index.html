@@ -1105,7 +1105,6 @@
       const mainImg = document.getElementById('modal-main-img');
       const caption = document.getElementById('modal-view-caption');
       const thumbsContainer = document.getElementById('modal-thumbnails');
-      const soldOut = isProductSoldOut(product);
       const photos = product.images && product.images.length > 0
         ? product.images
         : [{ src: '', label: product.name }];
@@ -1113,7 +1112,7 @@
       const currentPhoto = photos[state.modalPhotoIdx] || photos[0];
       mainImg.src = currentPhoto.src;
       mainImg.alt = product.name;
-      mainImg.className = `w-full h-full object-cover object-center ${soldOut ? 'grayscale opacity-75' : ''}`;
+      mainImg.className = 'w-full h-full object-cover object-center';
       mainImg.onerror = () => onProductImageError(mainImg, product.sku);
 
       if (photos.length > 1) {
