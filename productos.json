@@ -1,0 +1,57 @@
+[
+  {
+    "sku": "EJ-001",
+    "name": "Set 3 Piezas Elegance",
+    "category": "Conjuntos",
+    "price": 109.9,
+    "oldPrice": 126.7,
+    "tag": "EXCLUSIVO",
+    "images": [
+      {
+        "src": "images/EJ-001-1796802537199-1.jpg",
+        "label": "Vista frontal"
+      },
+      {
+        "src": "images/EJ-001-1796802537199-2.jpg",
+        "label": "Vista 2"
+      },
+      {
+        "src": "images/EJ-001-1796802537199-3.jpg",
+        "label": "Vista 3"
+      },
+      {
+        "src": "images/EJ-001-1796802537199-4.jpg",
+        "label": "Vista 4"
+      },
+      {
+        "src": "images/EJ-001-1796802537199-5.jpg",
+        "label": "Vista 5"
+      }
+    ],
+    "colors": [
+      {
+        "name": "Rosa Palo",
+        "hex": "#E5C3C6"
+      },
+      {
+        "name": "Negro",
+        "hex": "#111827"
+      },
+      {
+        "name": "Blanco",
+        "hex": "#FFFFFF"
+      }
+    ],
+    "sizes": [
+      "S"
+    ],
+    "summary": "Outfit completo de 3 piezas moderno, femenino y versátil: chaleco blazer negro en tela Catania con botones dorados, corset estructurado de encaje floral con copas realzadas y corte en punta, más falda short negra con caída estilizada y total comodidad. (Chaleco y corset talla S-M estándar; falda short talla S. Accesorios referenciales).",
+    "highlights": [],
+    "specs": {
+      "fabric": "Catania y encaje de blonda",
+      "cut": "Chaleco blazer con botones dorados, corset estructurado en V y falda short",
+      "colors": "Rosa Palo, Negro, Blanco",
+      "fit": "Talla S (Chaleco y corset S-M estándar)"
+    }
+  }
+]
