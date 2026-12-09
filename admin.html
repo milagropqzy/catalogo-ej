@@ -281,12 +281,13 @@
           </div>
 
           <div>
-            <label for="field-tag" class="block text-xs font-semibold text-gray-700 mb-1">Etiqueta superior (opcional)</label>
+            <label for="field-tag" class="block text-xs font-semibold text-gray-700 mb-1">Etiqueta superior / Estado</label>
             <select id="field-tag" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-xs sm:text-sm bg-white focus:outline-none focus:border-gray-900">
               <option value="">Sin etiqueta</option>
               <option value="NUEVO">NUEVO</option>
               <option value="TOP VENTAS">TOP VENTAS</option>
               <option value="EXCLUSIVO">EXCLUSIVO</option>
+              <option value="AGOTADO">AGOTADO</option>
             </select>
           </div>
         </div>
@@ -400,10 +401,12 @@
       { name: 'Marfil', hex: '#F8F5F0' },
       { name: 'Beige Arena', hex: '#D8C7B4' },
       { name: 'Camel', hex: '#B47B48' },
+      { name: 'Marrón', hex: '#5C3A21' },
       { name: 'Azul Marino', hex: '#1E293B' },
       { name: 'Rojo', hex: '#DC2626' },
       { name: 'Vino', hex: '#7F1D1D' },
       { name: 'Rosa Palo', hex: '#E5C3C6' },
+      { name: 'Verde Oliva', hex: '#8CA68A' },
       { name: 'Gris Carbón', hex: '#4B5563' }
     ];
 
@@ -703,7 +706,7 @@
       document.getElementById('stat-total').textContent = catalogProducts.length;
 
       const offersCount = catalogProducts.filter(
-        p => p.oldPrice && Number(p.oldPrice) > Number(p.price)
+        p => (p.tag || '').toUpperCase() !== 'AGOTADO' && p.oldPrice && Number(p.oldPrice) > Number(p.price)
       ).length;
       document.getElementById('stat-offers').textContent = offersCount;
 
@@ -724,6 +727,7 @@
       emptyEl.classList.add('hidden');
 
       listEl.innerHTML = catalogProducts.map((p, idx) => {
+        const isSoldOut = (p.tag || '').toUpperCase() === 'AGOTADO';
         const rawSrc = (p.images && p.images[0] && p.images[0].src) || '';
         const imgSrc = rawSrc.startsWith('http')
           ? rawSrc
@@ -733,10 +737,13 @@
           <div class="bg-white border border-gray-200 rounded-xl overflow-hidden flex flex-col justify-between">
             <div>
               <div class="aspect-[4/3] bg-gray-100 relative overflow-hidden">
-                <img src="${imgSrc}" alt="${p.name}" onerror="this.src='https://placehold.co/400x500/F3F4F6/111827?text=Foto'" class="w-full h-full object-cover" />
+                <img src="${imgSrc}" alt="${p.name}" onerror="this.src='https://placehold.co/400x500/F3F4F6/111827?text=Foto'" class="w-full h-full object-cover ${isSoldOut ? 'opacity-75' : ''}" />
                 <span class="absolute top-2 left-2 px-2 py-0.5 rounded bg-white/95 border border-gray-200 text-[11px] font-semibold text-gray-800">
                   ${p.category}
                 </span>
+                ${isSoldOut
+                  ? '<span class="absolute top-2 right-2 px-2 py-0.5 rounded bg-gray-900 text-white text-[11px] font-extrabold uppercase tracking-wider">AGOTADO</span>'
+                  : ''}
               </div>
               <div class="p-4 space-y-1">
                 <p class="text-[11px] font-mono text-gray-400">SKU: ${p.sku}</p>
