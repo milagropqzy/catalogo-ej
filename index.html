@@ -322,7 +322,7 @@
             class="w-full h-full object-cover object-center"
           />
           <span id="modal-discount-badge" class="hidden absolute top-2.5 left-2.5 px-2 py-0.5 rounded bg-[#DC2626] text-white text-xs font-bold leading-none shadow-sm"></span>
-          <span id="modal-tag-badge" class="hidden absolute bottom-2.5 right-2.5 px-2 py-0.5 rounded text-xs font-bold leading-none tracking-wide uppercase shadow-sm"></span>
+          <span id="modal-tag-badge" class="hidden absolute bottom-2.5 right-2.5 px-2.5 py-0.5 rounded text-xs font-bold leading-none tracking-wide uppercase shadow-sm"></span>
           <span id="modal-view-caption" class="hidden absolute bottom-2.5 left-2.5 max-w-[55%] bg-white/95 text-[#111827] text-[11px] font-medium px-2 py-0.5 rounded border border-[#E5E7EB] truncate"></span>
         </div>
 
@@ -454,6 +454,23 @@
 
     function isProductSoldOut(product) {
       return ((product && product.tag) || '').trim().toUpperCase() === 'AGOTADO';
+    }
+
+    function getTagBadgeStyle(tag) {
+      const normalized = (tag || '').trim().toUpperCase();
+      if (normalized === 'AGOTADO') {
+        return 'bg-gray-500/95 text-gray-100';
+      }
+      if (normalized === 'NUEVO') {
+        return 'bg-[#059669]/95 text-white';
+      }
+      if (normalized === 'TOP VENTAS') {
+        return 'bg-[#B45309]/95 text-white';
+      }
+      if (normalized === 'EXCLUSIVO') {
+        return 'bg-[#6D28D9]/95 text-white';
+      }
+      return 'bg-[#111827]/90 text-white';
     }
 
     function getPeruDateKey(daysAgo = 0) {
@@ -814,12 +831,9 @@
           ? `<span class="absolute top-2 left-2 z-10 px-1.5 py-0.5 rounded bg-[#DC2626] text-white text-[10px] sm:text-xs font-bold leading-none shadow-sm">-${discount}%</span>`
           : '';
 
-        let bottomTagHtml = '';
-        if (soldOut) {
-          bottomTagHtml = `<span class="absolute bottom-2 right-2 z-10 px-2 py-0.5 rounded bg-gray-500/95 text-gray-100 text-[10px] sm:text-xs font-bold leading-none tracking-wide uppercase shadow-sm">AGOTADO</span>`;
-        } else if (rawTag) {
-          bottomTagHtml = `<span class="absolute bottom-2 right-2 z-10 px-2 py-0.5 rounded bg-[#111827]/90 text-white text-[10px] sm:text-xs font-bold leading-none tracking-wide uppercase shadow-sm">${rawTag}</span>`;
-        }
+        const bottomTagHtml = rawTag
+          ? `<span class="absolute bottom-2 right-2 z-10 px-2 py-0.5 rounded ${getTagBadgeStyle(rawTag)} text-[10px] sm:text-xs font-bold leading-none tracking-wide uppercase shadow-sm">${rawTag}</span>`
+          : '';
 
         const dotsHtml = photos.length > 1
           ? `
@@ -1040,12 +1054,9 @@
       }
 
       const tagBadge = document.getElementById('modal-tag-badge');
-      if (soldOut) {
-        tagBadge.textContent = 'AGOTADO';
-        tagBadge.className = 'absolute bottom-2.5 right-2.5 z-10 px-2.5 py-0.5 rounded bg-gray-500/95 text-gray-100 text-xs font-bold leading-none tracking-wide uppercase shadow-sm';
-      } else if (rawTag) {
+      if (rawTag) {
         tagBadge.textContent = rawTag;
-        tagBadge.className = 'absolute bottom-2.5 right-2.5 z-10 px-2.5 py-0.5 rounded bg-[#111827]/90 text-white text-xs font-bold leading-none tracking-wide uppercase shadow-sm';
+        tagBadge.className = `absolute bottom-2.5 right-2.5 z-10 px-2.5 py-0.5 rounded ${getTagBadgeStyle(rawTag)} text-xs font-bold leading-none tracking-wide uppercase shadow-sm`;
       } else {
         tagBadge.className = 'hidden';
       }
