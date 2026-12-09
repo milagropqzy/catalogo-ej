@@ -1,5 +1,62 @@
 [
   {
+    "sku": "EJ-008",
+    "name": "Set 2 Piezas Elegancia Halter",
+    "category": "Conjuntos",
+    "price": 74.9,
+    "oldPrice": 80.8,
+    "tag": "TOP VENTAS",
+    "images": [
+      {
+        "src": "images/EJ-008-1796860322722-1.jpg",
+        "label": "Vista frontal"
+      },
+      {
+        "src": "images/EJ-008-1796860322722-2.jpg",
+        "label": "Vista 2"
+      },
+      {
+        "src": "images/EJ-008-1796860322722-3.jpg",
+        "label": "Vista 3"
+      },
+      {
+        "src": "images/EJ-008-1796860322722-4.jpg",
+        "label": "Vista 4"
+      },
+      {
+        "src": "images/EJ-008-1796860322722-5.jpg",
+        "label": "Vista 5"
+      },
+      {
+        "src": "images/EJ-008-1796860322722-6.jpg",
+        "label": "Vista 6"
+      }
+    ],
+    "colors": [
+      {
+        "name": "Blanco",
+        "hex": "#FFFFFF"
+      },
+      {
+        "name": "Marrón Cacao",
+        "hex": "#78554e"
+      }
+    ],
+    "sizes": [
+      "S",
+      "M",
+      "L"
+    ],
+    "summary": "Conjunto de 2 piezas sofisticado y estilizador ideal para oficina, eventos o salidas casuales elegantes. Incluye blusa sin mangas de cuello halter con lazo frontal, delicados detalles horizontales y espalda con ajuste perfecto que moldea el torso, combinada con pantalón palazo de tiro alto, pretina lisa con cierre y pierna ancha de caída fluida. (Accesorios referenciales).",
+    "highlights": [],
+    "specs": {
+      "fabric": "Tela sastrera y crepé",
+      "cut": "Blusa cuello halter con lazo y palazo tiro alto pierna ancha",
+      "colors": "Blanco, Marrón Cacao",
+      "fit": "Entallado en torso y fluido en pierna"
+    }
+  },
+  {
     "sku": "EJ-007",
     "name": "Set 2 Piezas Dulce",
     "category": "Conjuntos",
