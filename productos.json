@@ -1,5 +1,60 @@
 [
   {
+    "sku": "EJ-007",
+    "name": "Set 2 Piezas Dulce",
+    "category": "Conjuntos",
+    "price": 52.9,
+    "oldPrice": 59.8,
+    "tag": "NUEVO",
+    "images": [
+      {
+        "src": "images/EJ-007-1796858759615-1.jpg",
+        "label": "Vista frontal"
+      },
+      {
+        "src": "images/EJ-007-1796858759615-2.jpg",
+        "label": "Vista 2"
+      },
+      {
+        "src": "images/EJ-007-1796858759615-3.jpg",
+        "label": "Vista 3"
+      },
+      {
+        "src": "images/EJ-007-1796858759615-4.jpg",
+        "label": "Vista 4"
+      }
+    ],
+    "colors": [
+      {
+        "name": "Rosa Palo",
+        "hex": "#E5C3C6"
+      },
+      {
+        "name": "Azul Marino",
+        "hex": "#1E293B"
+      },
+      {
+        "name": "Beige Arena",
+        "hex": "#D8C7B4"
+      },
+      {
+        "name": "Rosa Pastel",
+        "hex": "#f4a4c0"
+      }
+    ],
+    "sizes": [
+      "S"
+    ],
+    "summary": "Conjunto de 2 piezas femenino y moderno que moldea tu figura. Incluye top sin mangas con delicado borde de encaje blanco, botones dorados frontales y espalda lisa de ajuste perfecto, combinado con short de tiro alto en tela Catania que estiliza la cintura con total comodidad. (Top talla S-M estándar; short disponible en talla S. Accesorios referenciales).",
+    "highlights": [],
+    "specs": {
+      "fabric": "Catania y detalle de encaje",
+      "cut": "Top escote en V con botones dorados y short tiro alto",
+      "colors": "Rosa Palo, Azul Marino, Beige Arena, Rosa Pastel",
+      "fit": "Talla S (Top S-M estándar y short talla S)"
+    }
+  },
+  {
     "sku": "EJ-005",
     "name": "Set 2 Piezas Verona",
     "category": "Conjuntos",
