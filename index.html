@@ -321,8 +321,9 @@
             alt=""
             class="w-full h-full object-cover object-center"
           />
-          <span id="modal-badge" class="hidden absolute top-2.5 left-2.5 px-2 py-0.5 rounded text-[11px] font-bold"></span>
-          <span id="modal-view-caption" class="hidden absolute bottom-2.5 left-2.5 right-2.5 bg-white/95 text-[#111827] text-[11px] font-medium px-2.5 py-1 rounded border border-[#E5E7EB] truncate"></span>
+          <span id="modal-discount-badge" class="hidden absolute top-2.5 left-2.5 px-2 py-0.5 rounded bg-[#DC2626] text-white text-xs font-bold leading-none shadow-sm"></span>
+          <span id="modal-tag-badge" class="hidden absolute bottom-2.5 right-2.5 px-2 py-0.5 rounded text-xs font-bold leading-none tracking-wide uppercase shadow-sm"></span>
+          <span id="modal-view-caption" class="hidden absolute bottom-2.5 left-2.5 max-w-[55%] bg-white/95 text-[#111827] text-[11px] font-medium px-2 py-0.5 rounded border border-[#E5E7EB] truncate"></span>
         </div>
 
         <div id="modal-thumbnails" class="mt-2.5 grid grid-cols-4 gap-2"></div>
@@ -797,6 +798,7 @@
 
       grid.innerHTML = filtered.map(product => {
         const soldOut = isProductSoldOut(product);
+        const rawTag = (product.tag || '').trim();
         const discount = getDiscountPercent(product.price, product.oldPrice);
         const isSaved = state.savedSkus.includes(product.sku);
         const colorIdx = state.selectedColorBySku[product.sku] || 0;
@@ -808,18 +810,20 @@
         const activePhoto = photos[photoIdx] || photos[0];
         const waHref = buildWhatsAppProductLink(product);
 
-        let topBadgeHtml = '';
+        const discountBadgeHtml = (!soldOut && discount > 0)
+          ? `<span class="absolute top-2 left-2 z-10 px-1.5 py-0.5 rounded bg-[#DC2626] text-white text-[10px] sm:text-xs font-bold leading-none shadow-sm">-${discount}%</span>`
+          : '';
+
+        let bottomTagHtml = '';
         if (soldOut) {
-          topBadgeHtml = `<span class="absolute top-2 left-2 px-2 py-0.5 rounded bg-[#111827] text-white text-[10px] sm:text-xs font-extrabold leading-none tracking-wider uppercase">AGOTADO</span>`;
-        } else if (discount > 0) {
-          topBadgeHtml = `<span class="absolute top-2 left-2 px-1.5 py-0.5 rounded bg-[#DC2626] text-white text-[10px] sm:text-xs font-bold leading-none">-${discount}%</span>`;
-        } else if (product.tag) {
-          topBadgeHtml = `<span class="absolute top-2 left-2 px-1.5 py-0.5 rounded bg-[#111827] text-white text-[10px] sm:text-xs font-bold leading-none tracking-wide">${product.tag}</span>`;
+          bottomTagHtml = `<span class="absolute bottom-2 right-2 z-10 px-2 py-0.5 rounded bg-gray-500/95 text-gray-100 text-[10px] sm:text-xs font-bold leading-none tracking-wide uppercase shadow-sm">AGOTADO</span>`;
+        } else if (rawTag) {
+          bottomTagHtml = `<span class="absolute bottom-2 right-2 z-10 px-2 py-0.5 rounded bg-[#111827]/90 text-white text-[10px] sm:text-xs font-bold leading-none tracking-wide uppercase shadow-sm">${rawTag}</span>`;
         }
 
         const dotsHtml = photos.length > 1
           ? `
-            <div onclick="event.stopPropagation()" class="absolute bottom-2 left-1/2 -translate-x-1/2 flex items-center gap-1.5 bg-white/90 px-2 py-1 rounded-full border border-[#E5E7EB]">
+            <div onclick="event.stopPropagation()" class="absolute bottom-2 left-2 z-10 flex items-center gap-1.5 bg-white/90 px-2 py-1 rounded-full border border-[#E5E7EB]">
               ${photos.map((imgItem, i) => `
                 <button
                   type="button"
@@ -839,7 +843,7 @@
           : [{ name: 'Único', hex: '#111827' }];
 
         return `
-          <article class="bg-white border border-[#E5E7EB] rounded-lg overflow-hidden flex flex-col justify-between hover:border-gray-400 transition-colors">
+          <article class="${soldOut ? 'bg-gray-50/70' : 'bg-white'} border border-[#E5E7EB] rounded-lg overflow-hidden flex flex-col justify-between hover:border-gray-400 transition-colors">
             <div>
               <div onclick="openProductModal('${product.sku}')" class="relative aspect-[3/4] bg-[#F6F6F6] overflow-hidden cursor-pointer group">
                 <img
@@ -847,17 +851,18 @@
                   alt="${product.name}"
                   loading="lazy"
                   onerror="onProductImageError(this, '${product.sku}')"
-                  class="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-300 ${soldOut ? 'opacity-75' : ''}"
+                  class="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-300 ${soldOut ? 'grayscale opacity-70' : ''}"
                 />
 
-                ${topBadgeHtml}
+                ${discountBadgeHtml}
+                ${bottomTagHtml}
 
                 <button
                   type="button"
                   onclick="toggleSaveSku('${product.sku}', event)"
                   aria-label="Guardar prenda"
                   title="${isSaved ? 'Quitar de guardados' : 'Guardar prenda'}"
-                  class="absolute top-2 right-2 w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-white/95 hover:bg-white border border-[#E5E7EB] flex items-center justify-center transition"
+                  class="absolute top-2 right-2 z-10 w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-white/95 hover:bg-white border border-[#E5E7EB] flex items-center justify-center transition"
                 >
                   <svg class="w-4 h-4 ${isSaved ? 'text-[#DC2626]' : 'text-gray-700'}" fill="${isSaved ? '#DC2626' : 'none'}" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
@@ -875,13 +880,13 @@
                 <h2
                   onclick="openProductModal('${product.sku}')"
                   title="${product.name}"
-                  class="mt-0.5 text-xs sm:text-sm font-semibold text-[#111827] line-clamp-2 h-[32px] sm:h-[40px] leading-snug cursor-pointer hover:underline"
+                  class="mt-0.5 text-xs sm:text-sm font-semibold ${soldOut ? 'text-gray-500' : 'text-[#111827]'} line-clamp-2 h-[32px] sm:h-[40px] leading-snug cursor-pointer hover:underline"
                 >
                   ${product.name}
                 </h2>
 
                 <div class="mt-1.5 flex flex-wrap items-baseline gap-1.5">
-                  <span class="text-sm sm:text-base font-extrabold ${soldOut ? 'text-gray-500' : (discount > 0 ? 'text-[#DC2626]' : 'text-[#111827]')}">
+                  <span class="text-sm sm:text-base font-extrabold ${soldOut ? 'text-gray-400' : (discount > 0 ? 'text-[#DC2626]' : 'text-[#111827]')}">
                     ${formatSoles(product.price)}
                   </span>
                   ${discount > 0 ? `
@@ -892,7 +897,7 @@
                   ` : ''}
                 </div>
 
-                <div class="mt-2 flex items-center gap-1.5">
+                <div class="mt-2 flex items-center gap-1.5 ${soldOut ? 'opacity-65' : ''}">
                   ${colorsList.map((c, idx) => {
                     const isSelected = idx === colorIdx;
                     return `
@@ -915,7 +920,7 @@
 
                 <div class="mt-2 flex flex-wrap items-center gap-1">
                   ${soldOut
-                    ? `<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-gray-100 text-gray-500 border border-[#E5E7EB]">Sin stock por el momento</span>`
+                    ? `<span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-gray-200/80 text-gray-500">Agotado temporalmente</span>`
                     : ['S', 'M', 'L', 'XL'].map(sz => {
                         const available = (product.sizes || []).includes(sz);
                         const isPicked = pickedSize === sz;
@@ -957,7 +962,7 @@
                 rel="noopener noreferrer"
                 class="py-2 px-2 rounded-md ${
                   soldOut
-                    ? 'bg-[#111827] hover:bg-gray-800 text-white'
+                    ? 'bg-gray-400 hover:bg-gray-500 text-white'
                     : 'bg-[#16A34A] hover:bg-[#15803D] text-white'
                 } text-[11px] sm:text-xs font-bold transition flex items-center justify-center gap-1"
               >
@@ -1023,19 +1028,26 @@
       state.modalPhotoIdx = state.activeCardPhotoBySku[sku] || 0;
 
       const soldOut = isProductSoldOut(product);
+      const rawTag = (product.tag || '').trim();
       const discount = getDiscountPercent(product.price, product.oldPrice);
-      const badge = document.getElementById('modal-badge');
-      if (soldOut) {
-        badge.textContent = 'AGOTADO';
-        badge.className = 'absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded bg-[#111827] text-white text-xs font-extrabold tracking-wider uppercase';
-      } else if (discount > 0) {
-        badge.textContent = `-${discount}%`;
-        badge.className = 'absolute top-2.5 left-2.5 px-2 py-0.5 rounded bg-[#DC2626] text-white text-xs font-bold';
-      } else if (product.tag) {
-        badge.textContent = product.tag;
-        badge.className = 'absolute top-2.5 left-2.5 px-2 py-0.5 rounded bg-[#111827] text-white text-xs font-bold';
+
+      const discountBadge = document.getElementById('modal-discount-badge');
+      if (!soldOut && discount > 0) {
+        discountBadge.textContent = `-${discount}%`;
+        discountBadge.classList.remove('hidden');
       } else {
-        badge.className = 'hidden';
+        discountBadge.classList.add('hidden');
+      }
+
+      const tagBadge = document.getElementById('modal-tag-badge');
+      if (soldOut) {
+        tagBadge.textContent = 'AGOTADO';
+        tagBadge.className = 'absolute bottom-2.5 right-2.5 z-10 px-2.5 py-0.5 rounded bg-gray-500/95 text-gray-100 text-xs font-bold leading-none tracking-wide uppercase shadow-sm';
+      } else if (rawTag) {
+        tagBadge.textContent = rawTag;
+        tagBadge.className = 'absolute bottom-2.5 right-2.5 z-10 px-2.5 py-0.5 rounded bg-[#111827]/90 text-white text-xs font-bold leading-none tracking-wide uppercase shadow-sm';
+      } else {
+        tagBadge.className = 'hidden';
       }
 
       document.getElementById('modal-category').textContent = product.category;
@@ -1093,6 +1105,7 @@
       const mainImg = document.getElementById('modal-main-img');
       const caption = document.getElementById('modal-view-caption');
       const thumbsContainer = document.getElementById('modal-thumbnails');
+      const soldOut = isProductSoldOut(product);
       const photos = product.images && product.images.length > 0
         ? product.images
         : [{ src: '', label: product.name }];
@@ -1100,6 +1113,7 @@
       const currentPhoto = photos[state.modalPhotoIdx] || photos[0];
       mainImg.src = currentPhoto.src;
       mainImg.alt = product.name;
+      mainImg.className = `w-full h-full object-cover object-center ${soldOut ? 'grayscale opacity-75' : ''}`;
       mainImg.onerror = () => onProductImageError(mainImg, product.sku);
 
       if (photos.length > 1) {
@@ -1202,7 +1216,7 @@
       waBtn.href = buildWhatsAppProductLink(product);
 
       if (soldOut) {
-        waBtn.className = 'w-full py-3 px-4 rounded-lg bg-[#111827] hover:bg-gray-800 text-white text-xs sm:text-sm font-bold transition flex items-center justify-center gap-2 shadow-sm';
+        waBtn.className = 'w-full py-3 px-4 rounded-lg bg-gray-500 hover:bg-gray-600 text-white text-xs sm:text-sm font-bold transition flex items-center justify-center gap-2 shadow-sm';
         waLabel.textContent = 'Consultar próxima reposición por WhatsApp';
       } else {
         waBtn.className = 'w-full py-3 px-4 rounded-lg bg-[#16A34A] hover:bg-[#15803D] text-white text-xs sm:text-sm font-bold transition flex items-center justify-center gap-2 shadow-sm';
