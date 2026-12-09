@@ -1,5 +1,61 @@
 [
   {
+    "sku": "EJ-004",
+    "name": "Set 2 Piezas Gala Nocturna",
+    "category": "Conjuntos",
+    "price": 74.9,
+    "oldPrice": 83.8,
+    "tag": "EXCLUSIVO",
+    "images": [
+      {
+        "src": "images/EJ-004-1796855799211-1.jpg",
+        "label": "Vista frontal"
+      },
+      {
+        "src": "images/EJ-004-1796855799211-2.jpg",
+        "label": "Vista 2"
+      },
+      {
+        "src": "images/EJ-004-1796855799211-3.jpg",
+        "label": "Vista 3"
+      },
+      {
+        "src": "images/EJ-004-1796855799211-4.jpg",
+        "label": "Vista 4"
+      },
+      {
+        "src": "images/EJ-004-1796855799211-5.jpg",
+        "label": "Vista 5"
+      }
+    ],
+    "colors": [
+      {
+        "name": "Negro",
+        "hex": "#111827"
+      },
+      {
+        "name": "Beige Arena",
+        "hex": "#D8C7B4"
+      },
+      {
+        "name": "Marfil",
+        "hex": "#F8F5F0"
+      }
+    ],
+    "sizes": [
+      "S",
+      "M"
+    ],
+    "summary": "Conjunto de 2 piezas elegante que enamora en cada detalle. Incluye corset de blonda con lentejuelas que aportan brillo sofisticado y espalda con broches para un ajuste perfecto y mayor soporte, acompañado de pantalón palazzo en tela Catania de tiro alto y corte amplio que estiliza la figura. (Corset talla S-M estándar; palazzo disponible en S, M y L. Accesorios referenciales).",
+    "highlights": [],
+    "specs": {
+      "fabric": "Blonda con lentejuelas y Catania",
+      "cut": "Corset corte recto con espalda de broches y pantalón palazzo tiro alto",
+      "colors": "Negro, Beige Arena, Marfil",
+      "fit": "Talla S - M (Corset S-M estándar y palazzo S-M-L)"
+    }
+  },
+  {
     "sku": "EJ-003",
     "name": "Set 2 Piezas Verano Chic",
     "category": "Conjuntos",
