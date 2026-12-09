@@ -1,5 +1,61 @@
 [
   {
+    "sku": "EJ-002",
+    "name": "Set 2 Piezas Milano",
+    "category": "Conjuntos",
+    "price": 89.9,
+    "oldPrice": 99.8,
+    "tag": "TOP VENTAS",
+    "images": [
+      {
+        "src": "images/EJ-002-1796803365765-1.jpg",
+        "label": "Vista frontal"
+      },
+      {
+        "src": "images/EJ-002-1796803365765-2.jpg",
+        "label": "Vista 2"
+      },
+      {
+        "src": "images/EJ-002-1796803365765-3.jpg",
+        "label": "Vista 3"
+      },
+      {
+        "src": "images/EJ-002-1796803365765-4.jpg",
+        "label": "Vista 4"
+      },
+      {
+        "src": "images/EJ-002-1796803365765-5.jpg",
+        "label": "Vista 5"
+      }
+    ],
+    "colors": [
+      {
+        "name": "Marrón",
+        "hex": "#5c3a21"
+      },
+      {
+        "name": "Beige Arena",
+        "hex": "#D8C7B4"
+      },
+      {
+        "name": "Vino",
+        "hex": "#7F1D1D"
+      }
+    ],
+    "sizes": [
+      "S",
+      "M"
+    ],
+    "summary": "Conjunto de 2 piezas moderno, sofisticado y versátil en tela Catania. Incluye chaleco blazer largo con botones dorados frontales que aportan un toque elegante y pantalón palazzo de pierna ancha con pretina estructurada que realza la figura y brinda máxima comodidad. (Chaleco talla S-M estándar; palazzo disponible en S, M y L. Accesorios referenciales).",
+    "highlights": [],
+    "specs": {
+      "fabric": "Catania",
+      "cut": "Chaleco blazer con botones dorados y pantalón palazzo de pretina estructurada",
+      "colors": "Marrón, Beige Arena, Vino",
+      "fit": "Talla S - M (Chaleco S-M estándar y palazzo S-M-L)"
+    }
+  },
+  {
     "sku": "EJ-001",
     "name": "Set 3 Piezas Elegance",
     "category": "Conjuntos",
