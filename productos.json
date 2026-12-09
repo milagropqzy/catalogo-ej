@@ -1,5 +1,73 @@
 [
   {
+    "sku": "EJ-003",
+    "name": "Set 2 Piezas Verano Chic",
+    "category": "Conjuntos",
+    "price": 52.9,
+    "oldPrice": 59.8,
+    "tag": "NUEVO",
+    "images": [
+      {
+        "src": "images/EJ-003-1796803996779-1.jpg",
+        "label": "Vista frontal"
+      },
+      {
+        "src": "images/EJ-003-1796803996779-2.jpg",
+        "label": "Vista 2"
+      },
+      {
+        "src": "images/EJ-003-1796803996779-3.jpg",
+        "label": "Vista 3"
+      },
+      {
+        "src": "images/EJ-003-1796803996779-4.jpg",
+        "label": "Vista 4"
+      },
+      {
+        "src": "images/EJ-003-1796803996779-5.jpg",
+        "label": "Vista 5"
+      },
+      {
+        "src": "images/EJ-003-1796803996779-6.jpg",
+        "label": "Vista 6"
+      }
+    ],
+    "colors": [
+      {
+        "name": "Celeste",
+        "hex": "#87afe1"
+      },
+      {
+        "name": "Beige Arena",
+        "hex": "#D8C7B4"
+      },
+      {
+        "name": "Rosa Palo",
+        "hex": "#E5C3C6"
+      },
+      {
+        "name": "Negro",
+        "hex": "#111827"
+      },
+      {
+        "name": "Blanco",
+        "hex": "#FFFFFF"
+      }
+    ],
+    "sizes": [
+      "S",
+      "M"
+    ],
+    "summary": "Conjunto de 2 piezas moderno, femenino y versátil. Incluye blusa de escote halter en tela Suplex con adorno dorado central que realza la figura y tirantes anchos en la espalda para mayor soporte, combinada con falda short en tela Catania con abertura lateral y short interno para máxima comodidad. (Blusa talla S-M estándar; falda short disponible en S, M y L. Accesorios referenciales).",
+    "highlights": [],
+    "specs": {
+      "fabric": "Suplex y Catania",
+      "cut": "Blusa halter con adorno dorado y falda short con abertura lateral",
+      "colors": "Celeste, Beige Arena, Rosa Palo, Negro, Blanco",
+      "fit": "Talla S - M (Blusa S-M estándar y falda short S-M-L)"
+    }
+  },
+  {
     "sku": "EJ-002",
     "name": "Set 2 Piezas Milano",
     "category": "Conjuntos",
