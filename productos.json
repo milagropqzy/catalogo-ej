@@ -1,5 +1,61 @@
 [
   {
+    "sku": "EJ-005",
+    "name": "Set 2 Piezas Verona",
+    "category": "Conjuntos",
+    "price": 71.9,
+    "oldPrice": 80.8,
+    "tag": "NUEVO",
+    "images": [
+      {
+        "src": "images/EJ-005-1796857269180-1.jpg",
+        "label": "Vista frontal"
+      },
+      {
+        "src": "images/EJ-005-1796857269180-2.jpg",
+        "label": "Vista 2"
+      },
+      {
+        "src": "images/EJ-005-1796857269180-3.jpg",
+        "label": "Vista 3"
+      },
+      {
+        "src": "images/EJ-005-1796857269180-4.jpg",
+        "label": "Vista 4"
+      },
+      {
+        "src": "images/EJ-005-1796857269180-5.jpg",
+        "label": "Vista 5"
+      }
+    ],
+    "colors": [
+      {
+        "name": "Verde Oliva",
+        "hex": "#8ca68a"
+      },
+      {
+        "name": "Beige Arena",
+        "hex": "#D8C7B4"
+      },
+      {
+        "name": "Marfil",
+        "hex": "#F8F5F0"
+      }
+    ],
+    "sizes": [
+      "S",
+      "M"
+    ],
+    "summary": "Conjunto de 2 piezas moderno y sofisticado confeccionado en tela Catania fresca y ligera. Incluye chaleco blazer corto con botones decorativos brillantes y bolsillos delanteros que aportan distinción, combinado con pantalón palazzo tiro alto de corte amplio que estiliza la figura. (Chaleco talla S-M estándar; palazzo disponible en S, M y L. Accesorios referenciales).",
+    "highlights": [],
+    "specs": {
+      "fabric": "Catania",
+      "cut": "Chaleco blazer corto con bolsillos decorativos y pantalón palazzo tiro alto",
+      "colors": "Verde Oliva, Beige Arena, Marfil",
+      "fit": "Talla S - M (Chaleco S-M estándar y palazzo S-M-L)"
+    }
+  },
+  {
     "sku": "EJ-004",
     "name": "Set 2 Piezas Gala Nocturna",
     "category": "Conjuntos",
