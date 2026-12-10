@@ -1,5 +1,60 @@
 [
   {
+    "sku": "EJ-009",
+    "name": "Set 2 Piezas Encanto Dorado",
+    "category": "Conjuntos",
+    "price": 58.9,
+    "oldPrice": 66.8,
+    "tag": "NUEVO",
+    "images": [
+      {
+        "src": "images/EJ-009-1796869095236-1.jpg",
+        "label": "Vista frontal"
+      },
+      {
+        "src": "images/EJ-009-1796869095236-2.jpg",
+        "label": "Vista 2"
+      },
+      {
+        "src": "images/EJ-009-1796869095236-3.jpg",
+        "label": "Vista 3"
+      },
+      {
+        "src": "images/EJ-009-1796869095236-4.jpg",
+        "label": "Vista 4"
+      },
+      {
+        "src": "images/EJ-009-1796869095236-5.jpg",
+        "label": "Vista 5"
+      },
+      {
+        "src": "images/EJ-009-1796869095236-6.jpg",
+        "label": "Vista 6"
+      }
+    ],
+    "colors": [
+      {
+        "name": "Blanco",
+        "hex": "#FFFFFF"
+      },
+      {
+        "name": "Verde Botella",
+        "hex": "#0d3b2e"
+      }
+    ],
+    "sizes": [
+      "S"
+    ],
+    "summary": "Conjunto de 2 piezas fresco, cómodo y elegante ideal para salidas de día o noche. Incluye top strapless de diseño cruzado con tiras transparentes de soporte y broche dorado tipo sol en la cintura, combinado con falda short tiro alto de corte estilizado con cuatro botones forrados al frente. (Top talla S-M estándar; falda short disponible en talla S. Accesorios referenciales).",
+    "highlights": [],
+    "specs": {
+      "fabric": "Suplex y Catania",
+      "cut": "Top strapless cruzado con detalle dorado y falda short tiro alto con botones",
+      "colors": "Blanco, Verde Botella",
+      "fit": "Entallado en torso y cintura (Top S - M estándar; falda short talla S)"
+    }
+  },
+  {
     "sku": "EJ-008",
     "name": "Set 2 Piezas Elegancia Halter",
     "category": "Conjuntos",
