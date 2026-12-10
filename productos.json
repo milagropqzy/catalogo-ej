@@ -1,5 +1,58 @@
 [
   {
+    "sku": "EJ-006",
+    "name": "Set 2 Piezas Brillo Dorado",
+    "category": "Conjuntos",
+    "price": 67.9,
+    "oldPrice": 75.8,
+    "tag": "TOP VENTAS",
+    "images": [
+      {
+        "src": "images/EJ-006-1796873897761-1.jpg",
+        "label": "Vista frontal"
+      },
+      {
+        "src": "images/EJ-006-1796873897761-2.jpg",
+        "label": "Vista 2"
+      },
+      {
+        "src": "images/EJ-006-1796873897761-3.jpg",
+        "label": "Vista 3"
+      },
+      {
+        "src": "images/EJ-006-1796873897761-4.jpg",
+        "label": "Vista 4"
+      },
+      {
+        "src": "images/EJ-006-1796873897761-5.jpg",
+        "label": "Vista 5"
+      }
+    ],
+    "colors": [
+      {
+        "name": "Guinda",
+        "hex": "#9e0e40"
+      },
+      {
+        "name": "Negro",
+        "hex": "#111827"
+      }
+    ],
+    "sizes": [
+      "S",
+      "M",
+      "L"
+    ],
+    "summary": "Conjunto de 2 piezas sofisticado y estilizador ideal para eventos, oficina o salidas de noche. Incluye blusa sin mangas con escote halter cruzado, detalle de herrajes dorados, drapeado lateral y espalda lisa de ajuste perfecto, combinada con pantalón palazo negro tiro alto de cintura elástica y pierna ancha de caída fluida. (Blusa talla S-M estándar; palazo disponible en tallas S, M y L. Accesorios referenciales).",
+    "highlights": [],
+    "specs": {
+      "fabric": "Suplex y Catania",
+      "cut": "Blusa halter cruzada con herrajes dorados y pantalón palazo tiro alto con elástico",
+      "colors": "Guinda, Negro",
+      "fit": "Entallado en torso y fluido en pierna (Blusa S - M estándar; palazo S - M - L)"
+    }
+  },
+  {
     "sku": "EJ-010",
     "name": "Set 2 Piezas Sol Chic",
     "category": "Conjuntos",
