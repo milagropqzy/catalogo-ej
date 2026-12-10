@@ -1,5 +1,56 @@
 [
   {
+    "sku": "EJ-011",
+    "name": "Set 2 Piezas Estilo Moderno",
+    "category": "Conjuntos",
+    "price": 74.9,
+    "oldPrice": 83.8,
+    "tag": "NUEVO",
+    "images": [
+      {
+        "src": "images/EJ-011-1796874317031-1.jpg",
+        "label": "Vista frontal"
+      },
+      {
+        "src": "images/EJ-011-1796874317031-2.jpg",
+        "label": "Vista 2"
+      },
+      {
+        "src": "images/EJ-011-1796874317031-3.jpg",
+        "label": "Vista 3"
+      },
+      {
+        "src": "images/EJ-011-1796874317031-4.jpg",
+        "label": "Vista 4"
+      },
+      {
+        "src": "images/EJ-011-1796874317031-5.jpg",
+        "label": "Vista 5"
+      }
+    ],
+    "colors": [
+      {
+        "name": "Beige Arena",
+        "hex": "#D8C7B4"
+      },
+      {
+        "name": "Guinda",
+        "hex": "#700e24"
+      }
+    ],
+    "sizes": [
+      "S"
+    ],
+    "summary": "Conjunto de 2 piezas fresco, cómodo y elegante de estilo moderno. Incluye chaleco sastre largo sin mangas con escote drapeado en V, abertura frontal y cuatro botones dorados de acabado brillante, combinado con short sastre de tiro alto. (Chaleco talla S-M estándar; short disponible en talla S. Accesorios referenciales).",
+    "highlights": [],
+    "specs": {
+      "fabric": "Catania",
+      "cut": "Chaleco sastre largo escote en V con botones dorados y short tiro alto",
+      "colors": "Beige Arena, Guinda",
+      "fit": "Entallado en torso y cintura (Chaleco S - M estándar; short talla S)"
+    }
+  },
+  {
     "sku": "EJ-006",
     "name": "Set 2 Piezas Brillo Dorado",
     "category": "Conjuntos",
