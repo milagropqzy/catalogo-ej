@@ -86,8 +86,8 @@
           <input
             id="search-input-desktop"
             type="text"
-            placeholder="Buscar prenda, código SKU o tela..."
-            aria-label="Buscar prenda, código SKU o tela"
+            placeholder="Buscar prenda, color o tela..."
+            aria-label="Buscar prenda, color o tela"
             class="w-full h-10 pl-4 pr-16 text-sm bg-[#F6F6F6] border border-[#E5E7EB] rounded-full text-[#111827] placeholder:text-gray-400 focus:bg-white focus:border-[#111827] focus:outline-none transition"
           />
           <button
@@ -148,8 +148,8 @@
           <input
             id="search-input-mobile"
             type="text"
-            placeholder="Buscar por nombre, código SKU o tela..."
-            aria-label="Buscar por nombre, código SKU o tela"
+            placeholder="Buscar por nombre, color o tela..."
+            aria-label="Buscar por nombre, color o tela"
             class="w-full h-9 pl-3.5 pr-9 text-xs bg-[#F6F6F6] border border-[#E5E7EB] rounded-full text-[#111827] placeholder:text-gray-400 focus:bg-white focus:border-[#111827] focus:outline-none"
           />
           <svg class="w-4 h-4 text-gray-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -334,7 +334,6 @@
         <div class="space-y-3">
           <div class="flex items-center justify-between gap-2 text-[11px] text-gray-500 pr-7">
             <span id="modal-category" class="uppercase tracking-wider font-semibold text-gray-600">Categoría</span>
-            <span id="modal-sku" class="font-mono bg-[#F6F6F6] px-2 py-0.5 rounded border border-[#E5E7EB] text-gray-700">SKU</span>
           </div>
 
           <h2 id="modal-title" class="text-lg sm:text-xl font-bold text-[#111827] leading-snug">
@@ -589,7 +588,6 @@
           `Hola *${CONFIG.storeName}*, vi esta prenda en su catálogo digital como *AGOTADA* y quisiera saber si volverá a ingresar:`,
           '',
           `• *Prenda:* ${product.name}`,
-          `• *Código SKU:* ${product.sku}`,
           `• *Color de interés:* ${colorLabel}`,
           '',
           '¿Me podrían avisar cuando tengan stock disponible? Gracias.'
@@ -601,7 +599,6 @@
         `Hola *${CONFIG.storeName}*, me interesa consultar disponibilidad de esta prenda:`,
         '',
         `• *Prenda:* ${product.name}`,
-        `• *Código SKU:* ${product.sku}`,
         `• *Color:* ${colorLabel}`,
         `• *Talla:* ${chosenSize}`,
         `• *Precio:* ${formatSoles(product.price)}`,
@@ -787,11 +784,10 @@
 
         if (query) {
           const inName = (p.name || '').toLowerCase().includes(query);
-          const inSku = (p.sku || '').toLowerCase().includes(query);
           const inCat = (p.category || '').toLowerCase().includes(query);
           const inFabric = (p.specs?.fabric || '').toLowerCase().includes(query);
           const inColors = (p.colors || []).some(c => (c.name || '').toLowerCase().includes(query));
-          if (!inName && !inSku && !inCat && !inFabric && !inColors) return false;
+          if (!inName && !inCat && !inFabric && !inColors) return false;
         }
 
         return true;
@@ -887,14 +883,10 @@
               </div>
 
               <div class="p-2.5 sm:p-3 pb-1.5">
-                <p class="text-[10px] sm:text-[11px] font-mono text-gray-400">
-                  SKU: ${product.sku}
-                </p>
-
                 <h2
                   onclick="openProductModal('${product.sku}')"
                   title="${product.name}"
-                  class="mt-0.5 text-xs sm:text-sm font-semibold ${soldOut ? 'text-gray-500' : 'text-[#111827]'} line-clamp-2 h-[32px] sm:h-[40px] leading-snug cursor-pointer hover:underline"
+                  class="text-xs sm:text-sm font-semibold ${soldOut ? 'text-gray-500' : 'text-[#111827]'} line-clamp-2 h-[32px] sm:h-[40px] leading-snug cursor-pointer hover:underline"
                 >
                   ${product.name}
                 </h2>
@@ -1062,7 +1054,6 @@
       }
 
       document.getElementById('modal-category').textContent = product.category;
-      document.getElementById('modal-sku').textContent = `SKU: ${product.sku}`;
       document.getElementById('modal-title').textContent = product.name;
       document.getElementById('modal-price').textContent = formatSoles(product.price);
       document.getElementById('modal-summary').textContent = product.summary || '';
