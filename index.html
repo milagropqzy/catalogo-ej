@@ -54,35 +54,103 @@
     .animate-modal {
       animation: fadeScaleIn 0.18s ease-out forwards;
     }
+
+    @keyframes gentleBellSwing {
+      0%, 100% { transform: rotate(0deg); }
+      20% { transform: rotate(8deg); }
+      40% { transform: rotate(-7deg); }
+      60% { transform: rotate(4deg); }
+      80% { transform: rotate(-3deg); }
+    }
+    .animate-bell {
+      transform-origin: top center;
+      animation: gentleBellSwing 3.2s ease-in-out infinite;
+    }
   </style>
 </head>
 <body class="bg-[#FFFFFF] text-[#111827] antialiased">
 
   <!-- Barra superior dinámica según calendario Perú -->
-  <div id="top-bar" class="bg-[#111827] text-white text-[11px] sm:text-xs py-2 px-3 text-center transition-colors">
+  <div id="top-bar" class="bg-[#064E3B] text-white text-[11px] sm:text-xs py-2 px-3 text-center transition-colors">
     <p id="top-announcement" class="font-medium tracking-wide max-w-7xl mx-auto">
-      E&amp;J COLLECTION • Envíos a todo el Perú • Consultas directas por WhatsApp: +51 906 039 435
+      E&amp;J COLLECTION • ¡Felices Fiestas y Próspero Año Nuevo! • Envíos a todo el Perú • WhatsApp: +51 906 039 435
     </p>
   </div>
 
   <!-- Header fijo -->
-  <header class="sticky top-0 z-40 bg-[#FFFFFF] border-b border-[#E5E7EB] relative">
-    <!-- Adorno de esquina opcional (ej. telaraña minimalista en octubre) -->
+  <header id="main-header" class="sticky top-0 z-40 bg-[#FFFFFF] border-b border-[#E5E7EB] relative">
+    <!-- Adorno de esquina opcional (telaraña sutil en octubre o detalle navideño en diciembre) -->
     <div id="header-corner-decor" class="hidden pointer-events-none select-none"></div>
 
     <div class="max-w-7xl mx-auto px-3 sm:px-6">
-      <div class="flex items-center justify-between h-14 sm:h-16 gap-3 sm:gap-5">
+      <div class="flex items-center justify-between min-h-[64px] sm:min-h-[72px] py-1.5 gap-2.5 sm:gap-5">
 
-        <!-- Logo + Adorno mensual minimalista -->
+        <!-- Logo Monograma E&J limpio + Nombre + Subtítulo de temporada -->
         <a
           href="#catalogo"
           onclick="resetAllFilters(); return false;"
-          class="shrink-0 flex items-center gap-2 focus:outline-none group"
+          class="shrink-0 flex items-center gap-2 sm:gap-2.5 focus:outline-none group"
         >
-          <span id="store-logo" class="text-lg sm:text-2xl font-extrabold tracking-tight text-[#111827]">
-            E&amp;J COLLECTION
+          <!-- Monograma E&J limpio sin fondo ni contorno -->
+          <span class="inline-flex items-center justify-center shrink-0 bg-transparent border-0 p-0">
+            <img
+              src="logo.png"
+              alt="Logo E&J"
+              onerror="this.style.display='none'; this.nextElementSibling.style.display='block';"
+              class="h-9 sm:h-11 w-auto object-contain bg-transparent"
+            />
+            <svg
+              style="display:none;"
+              class="h-9 sm:h-11 w-auto"
+              viewBox="0 0 120 110"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+              aria-hidden="true"
+            >
+              <defs>
+                <linearGradient id="ejGoldGrad" x1="12" y1="8" x2="108" y2="102" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#DFBE6F" />
+                  <stop offset="45%" stop-color="#C89D45" />
+                  <stop offset="75%" stop-color="#E7CA7E" />
+                  <stop offset="100%" stop-color="#A87B28" />
+                </linearGradient>
+              </defs>
+              <!-- Letra E serif estilizada -->
+              <path
+                d="M14 14H56V21C52 18 47 17 40 17H28V49H39C45 49 48 47 50 42H52V60H50C48 55 45 53 39 53H28V83H41C49 83 54 81 58 76H60L57 87H14V85C18 84 20 82 20 77V24C20 19 18 17 14 16V14Z"
+                fill="url(#ejGoldGrad)"
+              />
+              <!-- Símbolo & elegante -->
+              <text
+                x="53"
+                y="68"
+                fill="url(#ejGoldGrad)"
+                font-family="Georgia, 'Times New Roman', serif"
+                font-size="34"
+                font-weight="400"
+              >&amp;</text>
+              <!-- Letra J serif entrelazada -->
+              <path
+                d="M78 27H104V29C99 30 97 32 97 37V75C97 92 86 102 70 102C58 102 50 95 50 87C50 82 53 79 57 79C60 79 63 81 63 84C63 87 60 89 58 90C59 95 64 98 70 98C81 98 88 90 88 75V37C88 32 86 30 78 29V27Z"
+                fill="url(#ejGoldGrad)"
+              />
+            </svg>
           </span>
-          <span id="seasonal-logo-badge" class="inline-flex items-center shrink-0" aria-hidden="true"></span>
+
+          <div class="flex flex-col justify-center">
+            <div class="flex items-center gap-1.5">
+              <span id="store-logo" class="text-base sm:text-xl font-extrabold tracking-tight text-[#111827] leading-none">
+                E&amp;J COLLECTION
+              </span>
+              <span id="seasonal-logo-badge" class="inline-flex items-center shrink-0" aria-hidden="true"></span>
+            </div>
+            <span
+              id="seasonal-subtitle"
+              class="mt-1 inline-flex items-center self-start px-2 py-0.5 rounded-full text-[10px] sm:text-[11px] font-semibold leading-none bg-[#065F46] text-white"
+            >
+              Felices Fiestas - Navidad 🎄
+            </span>
+          </div>
         </a>
 
         <!-- Buscador Desktop -->
@@ -113,18 +181,18 @@
         </div>
 
         <!-- Botones Header -->
-        <div class="flex items-center gap-2 shrink-0">
+        <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
           <button
             id="saved-filter-btn"
             type="button"
             onclick="toggleSavedFilter()"
             aria-label="Ver prendas guardadas"
-            class="flex items-center gap-1.5 px-3 py-2 rounded-full border border-[#E5E7EB] bg-[#F6F6F6] hover:border-[#111827] text-[#111827] text-xs sm:text-sm font-semibold transition"
+            class="flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-full border border-[#E5E7EB] bg-[#F6F6F6] hover:border-[#111827] text-[#111827] text-xs sm:text-sm font-semibold transition"
           >
             <svg id="saved-btn-icon" class="w-4 h-4 text-[#111827]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
             </svg>
-            <span>Guardados</span>
+            <span class="hidden xs:inline sm:inline">Guardados</span>
             <span id="saved-counter" class="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 text-[11px] font-bold rounded-full bg-white border border-[#E5E7EB] text-[#111827]">
               0
             </span>
@@ -136,7 +204,7 @@
             target="_blank"
             rel="noopener noreferrer"
             aria-label="Consultar por WhatsApp"
-            class="flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#16A34A] hover:bg-[#15803D] text-white text-xs sm:text-sm font-semibold transition"
+            class="flex items-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-full bg-[#16A34A] hover:bg-[#15803D] text-white text-xs sm:text-sm font-semibold transition"
           >
             <svg class="w-4 h-4 shrink-0" fill="currentColor" viewBox="0 0 24 24">
               <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824z"/>
@@ -457,7 +525,6 @@
     const DEFAULT_PRODUCTS = [];
     let PRODUCTS = [];
     let ACTIVE_OFFERS_MAP = {};
-    let LAST_OFFER_SIGNATURE = '';
 
     const state = {
       category: 'Todo',
@@ -559,6 +626,8 @@
           minOffers: 5,
           maxOffers: 6,
           deepDiscountBias: 0.78,
+          subtitleOverride: 'Blue Monday · Ofertas Especiales 💙',
+          subtitleClass: 'bg-[#0369A1] text-white',
           bannerText: 'BLUE MONDAY · Ofertas especiales seleccionadas para alegrar tu lunes',
           topBarText: `${CONFIG.storeName} • Especial Blue Monday: descuentos por 24h • Envíos a todo el Perú`,
           bannerStyle: 'bg-sky-50 border-sky-200 text-sky-900',
@@ -573,6 +642,8 @@
           minOffers: 5,
           maxOffers: 6,
           deepDiscountBias: 0.75,
+          subtitleOverride: 'Especial San Valentín ❤️',
+          subtitleClass: 'bg-[#BE123C] text-white',
           bannerText: 'ESPECIAL SAN VALENTÍN · Looks ideales con descuentos seleccionados',
           topBarText: `${CONFIG.storeName} • Especial San Valentín • Envíos a todo el Perú • WhatsApp: ${CONFIG.whatsappDisplay}`,
           bannerStyle: 'bg-rose-50 border-rose-200 text-rose-900',
@@ -589,6 +660,8 @@
           minOffers: 6,
           maxOffers: 7,
           deepDiscountBias: 0.85,
+          subtitleOverride: 'Especial Día de la Madre 🌹',
+          subtitleClass: 'bg-[#9D174D] text-white',
           bannerText: 'ESPECIAL DÍA DE LA MADRE · Precios especiales en prendas seleccionadas',
           topBarText: `${CONFIG.storeName} • Especial Día de la Madre • Envíos a todo el Perú`,
           bannerStyle: 'bg-pink-50 border-pink-200 text-pink-900',
@@ -607,6 +680,8 @@
           minOffers: 6,
           maxOffers: 7,
           deepDiscountBias: 0.90,
+          subtitleOverride: 'Cyber Days Perú ⚡',
+          subtitleClass: 'bg-[#312E81] text-white',
           bannerText: 'CYBER DAYS PERÚ · Descuentos online activos por tiempo limitado',
           topBarText: `${CONFIG.storeName} • CYBER DAYS PERÚ • Ofertas online • WhatsApp: ${CONFIG.whatsappDisplay}`,
           bannerStyle: 'bg-indigo-50 border-indigo-200 text-indigo-950',
@@ -621,6 +696,8 @@
           minOffers: 6,
           maxOffers: 7,
           deepDiscountBias: 0.85,
+          subtitleOverride: 'Felices Fiestas Patrias 🇵🇪',
+          subtitleClass: 'bg-[#B91C1C] text-white',
           bannerText: 'ESPECIAL FIESTAS PATRIAS · Celebra el Perú con ofertas seleccionadas',
           topBarText: `${CONFIG.storeName} • Especial Fiestas Patrias Perú • Envíos a todo el Perú`,
           bannerStyle: 'bg-red-50 border-red-200 text-red-900',
@@ -637,6 +714,8 @@
           minOffers: 6,
           maxOffers: 7,
           deepDiscountBias: 0.96,
+          subtitleOverride: 'Black Friday VIP 🖤',
+          subtitleClass: 'bg-[#111827] text-amber-300',
           bannerText: 'BLACK FRIDAY · Mayores descuentos del año en prendas seleccionadas',
           topBarText: `${CONFIG.storeName} • BLACK FRIDAY • Descuentos especiales por tiempo limitado`,
           bannerStyle: 'bg-[#111827] border-[#111827] text-amber-300',
@@ -649,6 +728,8 @@
           minOffers: 6,
           maxOffers: 7,
           deepDiscountBias: 0.90,
+          subtitleOverride: 'Small Business & Fair Saturday ✨',
+          subtitleClass: 'bg-[#78350F] text-amber-100',
           bannerText: 'SMALL BUSINESS & FAIR SATURDAY · Apoya la moda independiente con ofertas especiales',
           topBarText: `${CONFIG.storeName} • Small Business & Fair Saturday • Envíos a todo el Perú`,
           bannerStyle: 'bg-amber-50 border-amber-300 text-amber-950',
@@ -661,6 +742,8 @@
           minOffers: 6,
           maxOffers: 7,
           deepDiscountBias: 0.95,
+          subtitleOverride: 'Cyber Monday Online ⚡',
+          subtitleClass: 'bg-[#0F172A] text-emerald-300',
           bannerText: 'CYBER MONDAY · Últimas horas de ofertas online antes de volver a precio regular',
           topBarText: `${CONFIG.storeName} • CYBER MONDAY • Últimas horas de precios promocionales`,
           bannerStyle: 'bg-slate-900 border-slate-800 text-emerald-300',
@@ -676,9 +759,9 @@
           maxOffers: 7,
           deepDiscountBias: 0.88,
           bannerText: 'ESPECIAL NAVIDAD · Estrena en estas fiestas con descuentos seleccionados',
-          topBarText: `${CONFIG.storeName} • Especial Navidad • Envíos a todo el Perú • WhatsApp: ${CONFIG.whatsappDisplay}`,
+          topBarText: `${CONFIG.storeName} • ¡Felices Fiestas y Próspero Año Nuevo! • Envíos a todo el Perú • WhatsApp: ${CONFIG.whatsappDisplay}`,
           bannerStyle: 'bg-emerald-50 border-emerald-200 text-emerald-950',
-          topBarStyle: 'bg-[#064E3B] text-amber-200'
+          topBarStyle: 'bg-[#064E3B] text-white'
         };
       }
 
@@ -693,9 +776,11 @@
           bannerText: isQuincena
             ? 'ESPECIAL QUINCENA · Ofertas activas por días de pago'
             : 'ESPECIAL FIN DE MES · Ofertas seleccionadas por cierre de mes',
-          topBarText: `${CONFIG.storeName} • ${isQuincena ? 'Especial Quincena' : 'Especial Fin de Mes'} • Envíos a todo el Perú`,
+          topBarText: month === 11
+            ? `${CONFIG.storeName} • ¡Felices Fiestas y Próspero Año Nuevo! • Envíos a todo el Perú • WhatsApp: ${CONFIG.whatsappDisplay}`
+            : `${CONFIG.storeName} • ${isQuincena ? 'Especial Quincena' : 'Especial Fin de Mes'} • Envíos a todo el Perú`,
           bannerStyle: 'bg-amber-50 border-amber-200 text-amber-950',
-          topBarStyle: 'bg-[#111827] text-white'
+          topBarStyle: month === 11 ? 'bg-[#064E3B] text-white' : 'bg-[#111827] text-white'
         };
       }
 
@@ -707,39 +792,128 @@
           maxOffers: 6,
           deepDiscountBias: 0.68,
           bannerText: 'FIN DE SEMANA DE MODA · Prendas seleccionadas con descuento temporal',
-          topBarText: `${CONFIG.storeName} • Fin de Semana de Moda • Envíos a todo el Perú • WhatsApp: ${CONFIG.whatsappDisplay}`,
+          topBarText: month === 11
+            ? `${CONFIG.storeName} • ¡Felices Fiestas y Próspero Año Nuevo! • Envíos a todo el Perú • WhatsApp: ${CONFIG.whatsappDisplay}`
+            : `${CONFIG.storeName} • Fin de Semana de Moda • Envíos a todo el Perú • WhatsApp: ${CONFIG.whatsappDisplay}`,
           bannerStyle: 'bg-[#F6F6F6] border-[#E5E7EB] text-[#111827]',
-          topBarStyle: 'bg-[#111827] text-white'
+          topBarStyle: month === 11 ? 'bg-[#064E3B] text-white' : 'bg-[#111827] text-white'
         };
       }
 
       // Días regulares de semana (Lunes a Jueves): 3 a 4 ofertas suaves/variadas
-      const decSuffix = month === 11 ? ' • Temporada Navideña' : '';
       return {
         isSpecial: false,
         minOffers: 3,
         maxOffers: 4,
         deepDiscountBias: 0.52,
         bannerText: '',
-        topBarText: `${CONFIG.storeName}${decSuffix} • Envíos a todo el Perú • Consultas directas por WhatsApp: ${CONFIG.whatsappDisplay}`,
+        topBarText: month === 11
+          ? `${CONFIG.storeName} • ¡Felices Fiestas y Próspero Año Nuevo! • Envíos a todo el Perú • WhatsApp: ${CONFIG.whatsappDisplay}`
+          : `${CONFIG.storeName} • Envíos a todo el Perú • Consultas directas por WhatsApp: ${CONFIG.whatsappDisplay}`,
         bannerStyle: '',
-        topBarStyle: month === 11 ? 'bg-[#14261C] text-amber-100' : 'bg-[#111827] text-white'
+        topBarStyle: month === 11 ? 'bg-[#064E3B] text-white' : 'bg-[#111827] text-white'
       };
     }
 
-    // --- ADORNOS MINIMALISTAS AUTOMÁTICOS POR MES (12 MESES) ---
+    // --- TEMÁTICAS MENSUALES AUTOMÁTICAS (12 MESES) ---
     function applyMonthlyBoutiqueDecor(pTime, campaign) {
       const { month } = pTime;
       const logoBadge = document.getElementById('seasonal-logo-badge');
+      const subtitleEl = document.getElementById('seasonal-subtitle');
       const cornerDecor = document.getElementById('header-corner-decor');
+      const mainHeader = document.getElementById('main-header');
       const topBar = document.getElementById('top-bar');
       const topText = document.getElementById('top-announcement');
       const campaignBanner = document.getElementById('event-campaign-banner');
       const campaignText = document.getElementById('event-campaign-text');
       const campaignIcon = document.getElementById('event-campaign-icon');
 
+      const monthlyThemes = {
+        0: {
+          subtitle: 'Año Nuevo & Colección Enero ✨',
+          subtitleClass: 'bg-[#1E293B] text-amber-200',
+          headerClass: 'sticky top-0 z-40 bg-[#FFFFFF] border-b border-[#E5E7EB] relative',
+          icon: `<span title="Feliz Año Nuevo"><svg class="w-4 h-4 sm:w-5 sm:h-5 text-amber-500" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l1.8 5.2L19 9l-5.2 1.8L12 16l-1.8-5.2L5 9l5.2-1.8L12 2zm7 12l.9 2.6L22.5 17.5l-2.6.9L19 21l-.9-2.6-2.6-.9 2.6-.9L19 14z"/></svg></span>`
+        },
+        1: {
+          subtitle: 'Especial San Valentín ❤️',
+          subtitleClass: 'bg-[#9F1239] text-white',
+          headerClass: 'sticky top-0 z-40 bg-[#FFFFFF] border-b-2 border-rose-200 relative',
+          icon: `<span title="San Valentín"><svg class="w-4 h-4 sm:w-5 sm:h-5 text-rose-600" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg></span>`
+        },
+        2: {
+          subtitle: 'Nueva Temporada · Otoño 🍂',
+          subtitleClass: 'bg-[#78350F] text-amber-100',
+          headerClass: 'sticky top-0 z-40 bg-[#FFFFFF] border-b border-[#E5E7EB] relative',
+          icon: `<span title="Inicio de Otoño"><svg class="w-4 h-4 sm:w-5 sm:h-5 text-amber-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg></span>`
+        },
+        3: {
+          subtitle: 'Colección Otoño & Cyber 💎',
+          subtitleClass: 'bg-[#115E59] text-white',
+          headerClass: 'sticky top-0 z-40 bg-[#FFFFFF] border-b border-[#E5E7EB] relative',
+          icon: `<span title="Colección Abril"><svg class="w-4 h-4 sm:w-5 sm:h-5 text-teal-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M6 3h12l4 6-10 12L2 9l4-6z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2 9h20M12 21L8 9l4-6 4 6-4 12"/></svg></span>`
+        },
+        4: {
+          subtitle: 'Especial Día de la Madre 🌹',
+          subtitleClass: 'bg-[#831843] text-white',
+          headerClass: 'sticky top-0 z-40 bg-[#FFFFFF] border-b-2 border-pink-200 relative',
+          icon: `<span title="Día de la Madre"><svg class="w-4 h-4 sm:w-5 sm:h-5 text-pink-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path stroke-linecap="round" d="M12 12v9M12 16c-2.5 0-4-1.5-4-3M12 18c2.5 0 4-1.5 4-3"/></svg></span>`
+        },
+        5: {
+          subtitle: 'Colección Invierno & Papá ❄️',
+          subtitleClass: 'bg-[#334155] text-white',
+          headerClass: 'sticky top-0 z-40 bg-[#FFFFFF] border-b border-[#E5E7EB] relative',
+          icon: `<span title="Invierno"><svg class="w-4 h-4 sm:w-5 sm:h-5 text-slate-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" d="M12 2v20M2 12h20M4.93 4.93l14.14 14.14M19.07 4.93L4.93 19.07"/></svg></span>`
+        },
+        6: {
+          subtitle: 'Mes Patrio · Fiestas Patrias 🇵🇪',
+          subtitleClass: 'bg-[#991B1B] text-white',
+          headerClass: 'sticky top-0 z-40 bg-[#FFFFFF] border-b-2 border-red-200 relative',
+          icon: `<span title="Fiestas Patrias Perú"><svg class="w-4 h-4 sm:w-5 sm:h-5" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5" fill="#DC2626"/><circle cx="12" cy="12" r="6" fill="#FFFFFF"/><circle cx="12" cy="12" r="3" fill="#DC2626"/></svg></span>`
+        },
+        7: {
+          subtitle: 'Especial Santa Rosa · Agosto 🍃',
+          subtitleClass: 'bg-[#374151] text-amber-200',
+          headerClass: 'sticky top-0 z-40 bg-[#FFFFFF] border-b border-[#E5E7EB] relative',
+          icon: `<span title="Agosto"><svg class="w-4 h-4 sm:w-5 sm:h-5 text-amber-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M17.7 7.7a2.5 2.5 0 1 1 1.8 4.3H2M9.6 4.6A2 2 0 1 1 11 8H2M12.6 19.4A2 2 0 1 0 14 16H2"/></svg></span>`
+        },
+        8: {
+          subtitle: 'Nueva Colección · Primavera 🌸',
+          subtitleClass: 'bg-[#BE185D] text-white',
+          headerClass: 'sticky top-0 z-40 bg-[#FFFFFF] border-b border-pink-200 relative',
+          icon: `<span title="Primavera"><svg class="w-4 h-4 sm:w-5 sm:h-5 text-pink-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="2.5"/><path d="M12 4a2.5 2.5 0 0 1 2.5 2.5c0 1.38-2.5 3-2.5 3s-2.5-1.62-2.5-3A2.5 2.5 0 0 1 12 4zm0 16a2.5 2.5 0 0 1-2.5-2.5c0-1.38 2.5-3 2.5-3s2.5 1.62 2.5 3A2.5 2.5 0 0 1 12 20zM4 12a2.5 2.5 0 0 1 2.5-2.5c1.38 0 3 2.5 3 2.5s-1.62 2.5-3 2.5A2.5 2.5 0 0 1 4 12zm16 0a2.5 2.5 0 0 1-2.5 2.5c-1.38 0-3-2.5-3-2.5s1.62-2.5 3-2.5A2.5 2.5 0 0 1 20 12z"/></svg></span>`
+        },
+        9: {
+          subtitle: 'Halloween & Día de los Muertos 💀',
+          subtitleClass: 'bg-[#1F2937] text-orange-300',
+          headerClass: 'sticky top-0 z-40 bg-[#FFFFFF] border-b-2 border-orange-200 relative',
+          icon: `<span title="Halloween y Día de los Muertos"><svg class="w-4 h-4 sm:w-5 sm:h-5 text-gray-800" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3c-4.4 0-8 3.2-8 7.2 0 2.5 1.4 4.7 3.5 6v2.3c0 .8.7 1.5 1.5 1.5h6c.8 0 1.5-.7 1.5-1.5v-2.3c2.1-1.3 3.5-3.5 3.5-6C20 6.2 16.4 3 12 3z"/><circle cx="9.2" cy="10.5" r="1.4" fill="currentColor"/><circle cx="14.8" cy="10.5" r="1.4" fill="currentColor"/><path stroke-linecap="round" d="M10.5 16.5v2M13.5 16.5v2"/></svg></span>`
+        },
+        10: {
+          subtitle: 'Black Friday & Cyber Week 🖤',
+          subtitleClass: 'bg-[#111827] text-amber-300',
+          headerClass: 'sticky top-0 z-40 bg-[#FFFFFF] border-b-2 border-amber-300 relative',
+          icon: `<span title="Black Friday & Cyber"><svg class="w-4 h-4 sm:w-5 sm:h-5 text-amber-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><circle cx="7" cy="7" r="1.5" fill="currentColor"/></svg></span>`
+        },
+        11: {
+          subtitle: 'Felices Fiestas - Navidad 🎄',
+          subtitleClass: 'bg-[#065F46] text-white',
+          headerClass: 'sticky top-0 z-40 bg-[#FFFFFF] border-b-2 border-emerald-700/25 relative',
+          icon: `<span title="Felices Fiestas - Navidad" class="inline-flex animate-bell"><svg class="w-5 h-5 sm:w-6 sm:h-6" viewBox="0 0 28 28" fill="none"><path d="M11 6c-2.8 0-5 2.2-5 5v4.2L4.3 17c-.5.5-.1 1.4.6 1.4h12.2c.7 0 1.1-.9.6-1.4L16 15.2V11c0-2.8-2.2-5-5-5z" fill="#F59E0B" stroke="#B45309" stroke-width="1.4"/><circle cx="11" cy="19.6" r="1.5" fill="#B45309"/><path d="M18.5 8.5c2.2 0 4 1.8 4 4v3.4l1.3 1.4c.4.4.1 1.1-.5 1.1h-8.6" fill="#FBBF24" stroke="#B45309" stroke-width="1.3"/><path d="M11 4.5l3 2 3-2" stroke="#059669" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="14" cy="6.2" r="1.3" fill="#DC2626"/></svg></span>`
+        }
+      };
+
+      const theme = monthlyThemes[month] || monthlyThemes[11];
+
       topBar.className = `${campaign.topBarStyle} text-[11px] sm:text-xs py-2 px-3 text-center transition-colors`;
       topText.textContent = campaign.topBarText;
+      mainHeader.className = theme.headerClass;
+      logoBadge.innerHTML = theme.icon;
+
+      const finalSubtitle = campaign.subtitleOverride || theme.subtitle;
+      const finalSubtitleCls = campaign.subtitleClass || theme.subtitleClass;
+      subtitleEl.textContent = finalSubtitle;
+      subtitleEl.className = `mt-1 inline-flex items-center self-start px-2 py-0.5 rounded-full text-[10px] sm:text-[11px] font-semibold leading-none ${finalSubtitleCls}`;
 
       if (campaign.isSpecial && campaign.bannerText) {
         campaignBanner.className = `mb-3 px-3.5 py-2 rounded-lg border flex items-center justify-between gap-2 text-xs sm:text-sm ${campaign.bannerStyle}`;
@@ -750,9 +924,9 @@
         campaignBanner.classList.add('hidden');
       }
 
-      // Telaraña fina solo en Octubre en la esquina superior izquierda del header
+      // Adorno de esquina sutil: Telaraña en Octubre, ramita navideña fina en Diciembre
       if (month === 9) {
-        cornerDecor.className = 'block absolute top-0 left-0 w-12 h-12 text-gray-300/80 pointer-events-none select-none overflow-hidden';
+        cornerDecor.className = 'block absolute top-0 left-0 w-11 h-11 text-gray-300/80 pointer-events-none select-none overflow-hidden';
         cornerDecor.innerHTML = `
           <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.2" class="w-full h-full">
             <path d="M0 0 L64 0 M0 0 L0 64 M0 0 L52 22 M0 0 L42 42 M0 0 L22 52" />
@@ -761,40 +935,20 @@
             <path d="M44 0 Q36 32 0 44" />
           </svg>
         `;
+      } else if (month === 11) {
+        cornerDecor.className = 'hidden sm:block absolute top-0 right-0 w-14 h-10 text-emerald-700/20 pointer-events-none select-none overflow-hidden';
+        cornerDecor.innerHTML = `
+          <svg viewBox="0 0 64 44" fill="none" class="w-full h-full">
+            <path d="M64 0 Q42 8 28 24" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+            <path d="M52 5 L46 14 M44 10 L37 19 M36 16 L30 24" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+            <circle cx="48" cy="8" r="2" fill="#DC2626" fill-opacity="0.45"/>
+            <circle cx="39" cy="14" r="1.8" fill="#F59E0B" fill-opacity="0.55"/>
+          </svg>
+        `;
       } else {
         cornerDecor.className = 'hidden';
         cornerDecor.innerHTML = '';
       }
-
-      // Iconos vectoriales discretos y elegantes al lado del logo según cada mes
-      const monthlyIcons = {
-        // Enero: Destellos Año Nuevo
-        0: `<span title="Feliz Año Nuevo"><svg class="w-5 h-5 text-amber-500" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l1.8 5.2L19 9l-5.2 1.8L12 16l-1.8-5.2L5 9l5.2-1.8L12 2zm7 12l.9 2.6L22.5 17.5l-2.6.9L19 21l-.9-2.6-2.6-.9 2.6-.9L19 14z"/></svg></span>`,
-        // Febrero: Corazones San Valentín
-        1: `<span title="Especial San Valentín"><svg class="w-5 h-5 text-rose-600" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg></span>`,
-        // Marzo: Hoja de Otoño
-        2: `<span title="Temporada Otoño"><svg class="w-5 h-5 text-amber-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg></span>`,
-        // Abril: Diamante boutique
-        3: `<span title="Colección Abril"><svg class="w-5 h-5 text-teal-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M6 3h12l4 6-10 12L2 9l4-6z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2 9h20M12 21L8 9l4-6 4 6-4 12"/></svg></span>`,
-        // Mayo: Rosa Día de la Madre
-        4: `<span title="Especial Día de la Madre"><svg class="w-5 h-5 text-pink-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path stroke-linecap="round" d="M12 12v9M12 16c-2.5 0-4-1.5-4-3M12 18c2.5 0 4-1.5 4-3"/></svg></span>`,
-        // Junio: Copo geométrico invierno
-        5: `<span title="Temporada Invierno"><svg class="w-5 h-5 text-slate-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" d="M12 2v20M2 12h20M4.93 4.93l14.14 14.14M19.07 4.93L4.93 19.07"/></svg></span>`,
-        // Julio: Escarapela Peruana (Fiestas Patrias)
-        6: `<span title="Felices Fiestas Patrias Perú"><svg class="w-5 h-5" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5" fill="#DC2626"/><circle cx="12" cy="12" r="6" fill="#FFFFFF"/><circle cx="12" cy="12" r="3" fill="#DC2626"/></svg></span>`,
-        // Agosto: Brisa y estrella
-        7: `<span title="Colección Agosto"><svg class="w-5 h-5 text-amber-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M17.7 7.7a2.5 2.5 0 1 1 1.8 4.3H2M9.6 4.6A2 2 0 1 1 11 8H2M12.6 19.4A2 2 0 1 0 14 16H2"/></svg></span>`,
-        // Septiembre: Flor de Primavera
-        8: `<span title="Temporada Primavera"><svg class="w-5 h-5 text-pink-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="2.5"/><path d="M12 4a2.5 2.5 0 0 1 2.5 2.5c0 1.38-2.5 3-2.5 3s-2.5-1.62-2.5-3A2.5 2.5 0 0 1 12 4zm0 16a2.5 2.5 0 0 1-2.5-2.5c0-1.38 2.5-3 2.5-3s2.5 1.62 2.5 3A2.5 2.5 0 0 1 12 20zM4 12a2.5 2.5 0 0 1 2.5-2.5c1.38 0 3 2.5 3 2.5s-1.62 2.5-3 2.5A2.5 2.5 0 0 1 4 12zm16 0a2.5 2.5 0 0 1-2.5 2.5c-1.38 0-3-2.5-3-2.5s1.62-2.5 3-2.5A2.5 2.5 0 0 1 20 12z"/></svg></span>`,
-        // Octubre: Mini calaverita lineal elegante (Halloween / Día de los Muertos)
-        9: `<span title="Especial Octubre"><svg class="w-5 h-5 text-gray-700" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3c-4.4 0-8 3.2-8 7.2 0 2.5 1.4 4.7 3.5 6v2.3c0 .8.7 1.5 1.5 1.5h6c.8 0 1.5-.7 1.5-1.5v-2.3c2.1-1.3 3.5-3.5 3.5-6C20 6.2 16.4 3 12 3z"/><circle cx="9.2" cy="10.5" r="1.4" fill="currentColor"/><circle cx="14.8" cy="10.5" r="1.4" fill="currentColor"/><path stroke-linecap="round" d="M10.5 16.5v2M13.5 16.5v2"/></svg></span>`,
-        // Noviembre: Etiqueta VIP Black Friday / Cyber
-        10: `<span title="Mes Black Friday & Cyber"><svg class="w-5 h-5 text-amber-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><circle cx="7" cy="7" r="1.5" fill="currentColor"/></svg></span>`,
-        // Diciembre: Campanas Navideñas Doradas con detalle verde (Activo hoy)
-        11: `<span title="Felices Fiestas · Navidad"><svg class="w-5 h-5 sm:w-6 sm:h-6" viewBox="0 0 28 28" fill="none"><path d="M11 6c-2.8 0-5 2.2-5 5v4.2L4.3 17c-.5.5-.1 1.4.6 1.4h12.2c.7 0 1.1-.9.6-1.4L16 15.2V11c0-2.8-2.2-5-5-5z" fill="#F59E0B" stroke="#B45309" stroke-width="1.4"/><circle cx="11" cy="19.6" r="1.5" fill="#B45309"/><path d="M18.5 8.5c2.2 0 4 1.8 4 4v3.4l1.3 1.4c.4.4.1 1.1-.5 1.1h-8.6" fill="#FBBF24" stroke="#B45309" stroke-width="1.3"/><path d="M11 4.5l3 2 3-2" stroke="#059669" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="14" cy="6.2" r="1.3" fill="#DC2626"/></svg></span>`
-      };
-
-      logoBadge.innerHTML = monthlyIcons[month] || '';
     }
 
     // --- MOTOR DE ROTACIÓN DE OFERTAS DENTRO DEL MARGEN DEL ADMINISTRADOR ---
@@ -818,22 +972,17 @@
       const spread = regularPrice - floorPrice;
       const r = seededHash(`${product.sku}-price-${seedKey}`);
 
-      // Define qué tan cerca llega del piso (Precio actual) sin bajar jamás de él
       let discountRatio;
       if (r < deepDiscountBias * 0.55) {
-        // Llega hasta el piso exacto que puso el administrador (ej. 71.90, 98.00, 89.00)
         discountRatio = 1.0;
       } else if (r < deepDiscountBias) {
-        // Descuento fuerte intermedio (70% a 88% del margen permitido)
         discountRatio = 0.72 + seededHash(`${product.sku}-mid-${seedKey}`) * 0.16;
       } else {
-        // Descuento suave dentro del margen (38% a 68% del margen permitido)
         discountRatio = 0.38 + seededHash(`${product.sku}-soft-${seedKey}`) * 0.30;
       }
 
       let candidate = regularPrice - spread * discountRatio;
 
-      // Redondeo comercial elegante terminado en .90 siempre respetando el piso y el techo
       if (discountRatio < 0.99 && spread >= 2.5) {
         const whole = Math.floor(candidate);
         const charm90 = whole + 0.90;
@@ -879,23 +1028,20 @@
       const nextMap = {};
 
       if (eligible.length > 0) {
-        // Cantidad variable entre minOffers y maxOffers (3 a 7 según día/evento)
         const span = campaign.maxOffers - campaign.minOffers + 1;
         const rawTarget = campaign.minOffers + Math.floor(seededHash(`count-${pTime.dayIndex}`) * span);
         const targetCount = Math.min(eligible.length, rawTarget);
 
-        // Mitad de ofertas duran 48h y mitad duran 24h (rotación escalonada)
+        // Mitad duran 48h y mitad duran 24h (rotación escalonada)
         const count48 = targetCount >= 2 ? Math.max(1, Math.floor(targetCount / 2)) : 0;
         const count24 = targetCount - count48;
 
-        // Selección determinista para el bloque de 48h
         const sortedFor48 = [...eligible].sort(
           (a, b) => seededHash(`${a.sku}-48-${pTime.block48Index}`) - seededHash(`${b.sku}-48-${pTime.block48Index}`)
         );
         const picked48 = sortedFor48.slice(0, count48);
         const picked48Skus = new Set(picked48.map(p => p.sku));
 
-        // Selección determinista para el bloque relámpago de 24h (sin repetir las de 48h)
         const remainingFor24 = eligible.filter(p => !picked48Skus.has(p.sku));
         const sortedFor24 = [...remainingFor24].sort(
           (a, b) => seededHash(`${a.sku}-24-${pTime.dayIndex}`) - seededHash(`${b.sku}-24-${pTime.dayIndex}`)
@@ -928,7 +1074,6 @@
       }
 
       ACTIVE_OFFERS_MAP = nextMap;
-      LAST_OFFER_SIGNATURE = `${pTime.dayIndex}-${Object.keys(nextMap).sort().join(',')}`;
     }
 
     function getProductOfferState(product) {
@@ -940,7 +1085,6 @@
         return ACTIVE_OFFERS_MAP[product.sku];
       }
 
-      // Cuando no está en rotación hoy, se muestra limpio a su precio regular (Precio antes si existe, sino Precio actual)
       const normalPrice = hasMargin ? ceilingPrice : floorPrice;
       return {
         isOffer: false,
@@ -1346,7 +1490,6 @@
           ? `<span class="absolute bottom-2 right-2 z-10 px-2 py-0.5 rounded ${getTagBadgeStyle(rawTag)} text-[10px] sm:text-xs font-bold leading-none tracking-wide uppercase shadow-sm">${rawTag}</span>`
           : '';
 
-        // Reloj de cuenta regresiva donde antes estaba el SKU (solo si tiene oferta activa)
         const countdownSlotHtml = (!soldOut && offer.isOffer)
           ? `
             <div class="mb-1 flex items-center gap-1 text-[10px] sm:text-[11px] font-semibold text-amber-700">
