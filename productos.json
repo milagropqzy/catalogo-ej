@@ -1,5 +1,60 @@
 [
   {
+    "sku": "EJ-010",
+    "name": "Set 2 Piezas Sol Chic",
+    "category": "Conjuntos",
+    "price": 63.9,
+    "oldPrice": 71.8,
+    "tag": "NUEVO",
+    "images": [
+      {
+        "src": "images/EJ-010-1796869505686-1.jpg",
+        "label": "Vista frontal"
+      },
+      {
+        "src": "images/EJ-010-1796869505686-2.jpg",
+        "label": "Vista 2"
+      },
+      {
+        "src": "images/EJ-010-1796869505686-3.jpg",
+        "label": "Vista 3"
+      },
+      {
+        "src": "images/EJ-010-1796869505686-4.jpg",
+        "label": "Vista 4"
+      },
+      {
+        "src": "images/EJ-010-1796869505686-5.jpg",
+        "label": "Vista 5"
+      },
+      {
+        "src": "images/EJ-010-1796869505686-6.jpg",
+        "label": "Vista 6"
+      }
+    ],
+    "colors": [
+      {
+        "name": "Marrón",
+        "hex": "#5C3A21"
+      },
+      {
+        "name": "Amarillo Mantequilla",
+        "hex": "#f5e182"
+      }
+    ],
+    "sizes": [
+      "S"
+    ],
+    "summary": "Conjunto de 2 piezas fresco, cómodo y elegante ideal para salidas de día o eventos casuales. Incluye chaleco corto sin mangas de escote cuadrado con cuatro botones dorados en forma de corazón, combinado con falda short tiro alto con abertura lateral y dos botones forrados al frente. (Chaleco talla S-M estándar; falda short disponible en talla S. Accesorios referenciales).",
+    "highlights": [],
+    "specs": {
+      "fabric": "Catania",
+      "cut": "Chaleco corto escote cuadrado con botones dorados y falda short con botones laterales",
+      "colors": "Marrón, Amarillo Mantequilla",
+      "fit": "Entallado en torso y cintura (Chaleco S - M estándar; falda short talla S)"
+    }
+  },
+  {
     "sku": "EJ-009",
     "name": "Set 2 Piezas Encanto Dorado",
     "category": "Conjuntos",
