@@ -1,5 +1,58 @@
 [
   {
+    "sku": "EJ-012",
+    "name": "Set 2 Piezas Gala Drapeada",
+    "category": "Conjuntos",
+    "price": 71.9,
+    "oldPrice": 80.8,
+    "tag": "EXCLUSIVO",
+    "images": [
+      {
+        "src": "images/EJ-012-1796874589432-1.jpg",
+        "label": "Vista frontal"
+      },
+      {
+        "src": "images/EJ-012-1796874589432-2.jpg",
+        "label": "Vista 2"
+      },
+      {
+        "src": "images/EJ-012-1796874589432-3.jpg",
+        "label": "Vista 3"
+      },
+      {
+        "src": "images/EJ-012-1796874589432-4.jpg",
+        "label": "Vista 4"
+      },
+      {
+        "src": "images/EJ-012-1796874589432-5.jpg",
+        "label": "Vista 5"
+      }
+    ],
+    "colors": [
+      {
+        "name": "Rojo",
+        "hex": "#DC2626"
+      },
+      {
+        "name": "Beige Crema",
+        "hex": "#decfba"
+      }
+    ],
+    "sizes": [
+      "S",
+      "M",
+      "L"
+    ],
+    "summary": "Conjunto de 2 piezas fresco, cómodo y elegante ideal para eventos, cenas o salidas especiales. Incluye blusa manga larga de tela suave con escote drapeado que estiliza la figura, combinada con pantalón palazo tiro alto de cintura elástica y pierna ancha de caída fluida. (Blusa talla S-M estándar; palazo disponible en tallas S, M y L. Accesorios referenciales).",
+    "highlights": [],
+    "specs": {
+      "fabric": "Suplex y Catania",
+      "cut": "Blusa manga larga escote drapeado y pantalón palazo tiro alto con elástico",
+      "colors": "Rojo, Beige Crema",
+      "fit": "Entallado en torso y fluido en pierna (Blusa S - M estándar; palazo S - M - L)"
+    }
+  },
+  {
     "sku": "EJ-011",
     "name": "Set 2 Piezas Estilo Moderno",
     "category": "Conjuntos",
