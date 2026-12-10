@@ -58,27 +58,31 @@
 </head>
 <body class="bg-[#FFFFFF] text-[#111827] antialiased">
 
-  <!-- Barra superior -->
-  <div class="bg-[#111827] text-white text-[11px] sm:text-xs py-2 px-3 text-center">
+  <!-- Barra superior dinámica según calendario Perú -->
+  <div id="top-bar" class="bg-[#111827] text-white text-[11px] sm:text-xs py-2 px-3 text-center transition-colors">
     <p id="top-announcement" class="font-medium tracking-wide max-w-7xl mx-auto">
       E&amp;J COLLECTION • Envíos a todo el Perú • Consultas directas por WhatsApp: +51 906 039 435
     </p>
   </div>
 
   <!-- Header fijo -->
-  <header class="sticky top-0 z-40 bg-[#FFFFFF] border-b border-[#E5E7EB]">
+  <header class="sticky top-0 z-40 bg-[#FFFFFF] border-b border-[#E5E7EB] relative">
+    <!-- Adorno de esquina opcional (ej. telaraña minimalista en octubre) -->
+    <div id="header-corner-decor" class="hidden pointer-events-none select-none"></div>
+
     <div class="max-w-7xl mx-auto px-3 sm:px-6">
       <div class="flex items-center justify-between h-14 sm:h-16 gap-3 sm:gap-5">
 
-        <!-- Logo -->
+        <!-- Logo + Adorno mensual minimalista -->
         <a
           href="#catalogo"
           onclick="resetAllFilters(); return false;"
-          class="shrink-0 flex items-center gap-2 focus:outline-none"
+          class="shrink-0 flex items-center gap-2 focus:outline-none group"
         >
           <span id="store-logo" class="text-lg sm:text-2xl font-extrabold tracking-tight text-[#111827]">
             E&amp;J COLLECTION
           </span>
+          <span id="seasonal-logo-badge" class="inline-flex items-center shrink-0" aria-hidden="true"></span>
         </a>
 
         <!-- Buscador Desktop -->
@@ -169,6 +173,22 @@
 
   <!-- Contenido principal -->
   <main id="catalogo" class="max-w-7xl mx-auto px-3 sm:px-6 py-3.5 sm:py-5">
+
+    <!-- Banner de campaña activa (solo aparece en eventos especiales / días de pago) -->
+    <div id="event-campaign-banner" class="hidden mb-3 px-3.5 py-2 rounded-lg border flex items-center justify-between gap-2 text-xs sm:text-sm">
+      <div class="flex items-center gap-2 font-semibold">
+        <span id="event-campaign-icon" class="shrink-0"></span>
+        <span id="event-campaign-text"></span>
+      </div>
+      <button
+        type="button"
+        onclick="selectCategory('Ofertas')"
+        id="event-campaign-cta"
+        class="shrink-0 text-xs font-bold underline hover:opacity-80"
+      >
+        Ver ofertas
+      </button>
+    </div>
 
     <!-- Banner de guardados -->
     <div id="saved-banner" class="hidden mb-3 px-3.5 py-2 rounded-lg bg-[#F6F6F6] border border-[#E5E7EB] flex items-center justify-between gap-2">
@@ -340,10 +360,18 @@
             Nombre del producto
           </h2>
 
-          <div class="flex items-baseline gap-2">
+          <div class="flex flex-wrap items-baseline gap-2">
             <span id="modal-price" class="text-xl sm:text-2xl font-extrabold text-[#111827]">S/ 0.00</span>
             <span id="modal-old-price" class="hidden text-sm text-gray-400 line-through">S/ 0.00</span>
             <span id="modal-discount-pill" class="hidden px-1.5 py-0.5 rounded bg-red-50 text-[#DC2626] text-xs font-bold">-0%</span>
+          </div>
+
+          <!-- Reloj de cuenta regresiva en detalle si la oferta está activa -->
+          <div id="modal-countdown-box" class="hidden">
+            <span
+              id="modal-countdown-text"
+              class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-amber-50 border border-amber-200 text-amber-800 text-xs font-semibold tabular-nums"
+            ></span>
           </div>
 
           <p id="modal-summary" class="text-xs sm:text-[13px] text-gray-600 leading-relaxed"></p>
@@ -428,6 +456,8 @@
 
     const DEFAULT_PRODUCTS = [];
     let PRODUCTS = [];
+    let ACTIVE_OFFERS_MAP = {};
+    let LAST_OFFER_SIGNATURE = '';
 
     const state = {
       category: 'Todo',
@@ -472,14 +502,499 @@
       return 'bg-[#111827]/90 text-white';
     }
 
+    // --- HORA OFICIAL DE PERÚ (UTC-5) ---
+    function getPeruTimeInfo() {
+      const nowUtcMs = Date.now();
+      const peruMs = nowUtcMs - 5 * 3600000;
+      const peruDate = new Date(peruMs);
+
+      const year = peruDate.getUTCFullYear();
+      const month = peruDate.getUTCMonth(); // 0 = Enero ... 11 = Diciembre
+      const date = peruDate.getUTCDate(); // 1..31
+      const dayOfWeek = peruDate.getUTCDay(); // 0 = Dom ... 6 = Sáb
+
+      const dayIndex = Math.floor(peruMs / 86400000);
+      const block48Index = Math.floor(dayIndex / 2);
+
+      const endOf24hUtcMs = (dayIndex + 1) * 86400000 + 5 * 3600000;
+      const endOf48hUtcMs = (block48Index + 1) * 2 * 86400000 + 5 * 3600000;
+
+      const yStr = String(year);
+      const mStr = String(month + 1).padStart(2, '0');
+      const dStr = String(date).padStart(2, '0');
+
+      return {
+        nowUtcMs,
+        year,
+        month,
+        date,
+        dayOfWeek,
+        dayIndex,
+        block48Index,
+        endOf24hUtcMs,
+        endOf48hUtcMs,
+        dateKey: `${yStr}-${mStr}-${dStr}`
+      };
+    }
+
     function getPeruDateKey(daysAgo = 0) {
-      const now = new Date();
-      const utcMs = now.getTime() + now.getTimezoneOffset() * 60000;
-      const peruDate = new Date(utcMs - 5 * 3600000 - daysAgo * 86400000);
-      const y = peruDate.getFullYear();
-      const m = String(peruDate.getMonth() + 1).padStart(2, '0');
-      const d = String(peruDate.getDate()).padStart(2, '0');
+      const peruMs = Date.now() - 5 * 3600000 - daysAgo * 86400000;
+      const dObj = new Date(peruMs);
+      const y = dObj.getUTCFullYear();
+      const m = String(dObj.getUTCMonth() + 1).padStart(2, '0');
+      const d = String(dObj.getUTCDate()).padStart(2, '0');
       return `${y}-${m}-${d}`;
+    }
+
+    // --- CALENDARIO INTELIGENTE DE CAMPAÑAS Y FECHAS ESPECIALES ---
+    function getActiveCampaignInfo(pTime) {
+      const { year, month, date, dayOfWeek } = pTime;
+
+      // 3er lunes de enero (Blue Monday)
+      const jan1Day = new Date(Date.UTC(year, 0, 1)).getUTCDay();
+      const blueMondayDate = 1 + ((1 - jan1Day + 7) % 7) + 14;
+      if (month === 0 && date === blueMondayDate) {
+        return {
+          isSpecial: true,
+          minOffers: 5,
+          maxOffers: 6,
+          deepDiscountBias: 0.78,
+          bannerText: 'BLUE MONDAY · Ofertas especiales seleccionadas para alegrar tu lunes',
+          topBarText: `${CONFIG.storeName} • Especial Blue Monday: descuentos por 24h • Envíos a todo el Perú`,
+          bannerStyle: 'bg-sky-50 border-sky-200 text-sky-900',
+          topBarStyle: 'bg-[#0F172A] text-white'
+        };
+      }
+
+      // San Valentín (10 al 14 de febrero)
+      if (month === 1 && date >= 10 && date <= 14) {
+        return {
+          isSpecial: true,
+          minOffers: 5,
+          maxOffers: 6,
+          deepDiscountBias: 0.75,
+          bannerText: 'ESPECIAL SAN VALENTÍN · Looks ideales con descuentos seleccionados',
+          topBarText: `${CONFIG.storeName} • Especial San Valentín • Envíos a todo el Perú • WhatsApp: ${CONFIG.whatsappDisplay}`,
+          bannerStyle: 'bg-rose-50 border-rose-200 text-rose-900',
+          topBarStyle: 'bg-[#881337] text-white'
+        };
+      }
+
+      // 2do domingo de mayo (Semana del Día de la Madre)
+      const may1Day = new Date(Date.UTC(year, 4, 1)).getUTCDay();
+      const mothersDayDate = 1 + ((0 - may1Day + 7) % 7) + 7;
+      if (month === 4 && date >= mothersDayDate - 5 && date <= mothersDayDate) {
+        return {
+          isSpecial: true,
+          minOffers: 6,
+          maxOffers: 7,
+          deepDiscountBias: 0.85,
+          bannerText: 'ESPECIAL DÍA DE LA MADRE · Precios especiales en prendas seleccionadas',
+          topBarText: `${CONFIG.storeName} • Especial Día de la Madre • Envíos a todo el Perú`,
+          bannerStyle: 'bg-pink-50 border-pink-200 text-pink-900',
+          topBarStyle: 'bg-[#831843] text-white'
+        };
+      }
+
+      // Cyber Days Perú (Abril 20-22, Julio 18-20, Octubre 26-28)
+      const isCyberDays =
+        (month === 3 && date >= 20 && date <= 22) ||
+        (month === 6 && date >= 18 && date <= 20) ||
+        (month === 9 && date >= 26 && date <= 28);
+      if (isCyberDays) {
+        return {
+          isSpecial: true,
+          minOffers: 6,
+          maxOffers: 7,
+          deepDiscountBias: 0.90,
+          bannerText: 'CYBER DAYS PERÚ · Descuentos online activos por tiempo limitado',
+          topBarText: `${CONFIG.storeName} • CYBER DAYS PERÚ • Ofertas online • WhatsApp: ${CONFIG.whatsappDisplay}`,
+          bannerStyle: 'bg-indigo-50 border-indigo-200 text-indigo-950',
+          topBarStyle: 'bg-[#1E1B4B] text-white'
+        };
+      }
+
+      // Fiestas Patrias Perú (25 al 29 de julio)
+      if (month === 6 && date >= 25 && date <= 29) {
+        return {
+          isSpecial: true,
+          minOffers: 6,
+          maxOffers: 7,
+          deepDiscountBias: 0.85,
+          bannerText: 'ESPECIAL FIESTAS PATRIAS · Celebra el Perú con ofertas seleccionadas',
+          topBarText: `${CONFIG.storeName} • Especial Fiestas Patrias Perú • Envíos a todo el Perú`,
+          bannerStyle: 'bg-red-50 border-red-200 text-red-900',
+          topBarStyle: 'bg-[#991B1B] text-white'
+        };
+      }
+
+      // Semana de Black Friday, Small Business Saturday / Fair Saturday y Cyber Monday (Noviembre)
+      const nov1Day = new Date(Date.UTC(year, 10, 1)).getUTCDay();
+      const thanksgivingDate = 1 + ((4 - nov1Day + 7) % 7) + 21;
+      if (month === 10 && date === thanksgivingDate + 1) {
+        return {
+          isSpecial: true,
+          minOffers: 6,
+          maxOffers: 7,
+          deepDiscountBias: 0.96,
+          bannerText: 'BLACK FRIDAY · Mayores descuentos del año en prendas seleccionadas',
+          topBarText: `${CONFIG.storeName} • BLACK FRIDAY • Descuentos especiales por tiempo limitado`,
+          bannerStyle: 'bg-[#111827] border-[#111827] text-amber-300',
+          topBarStyle: 'bg-[#09090B] text-amber-300'
+        };
+      }
+      if (month === 10 && date === thanksgivingDate + 2) {
+        return {
+          isSpecial: true,
+          minOffers: 6,
+          maxOffers: 7,
+          deepDiscountBias: 0.90,
+          bannerText: 'SMALL BUSINESS & FAIR SATURDAY · Apoya la moda independiente con ofertas especiales',
+          topBarText: `${CONFIG.storeName} • Small Business & Fair Saturday • Envíos a todo el Perú`,
+          bannerStyle: 'bg-amber-50 border-amber-300 text-amber-950',
+          topBarStyle: 'bg-[#111827] text-amber-200'
+        };
+      }
+      if (month === 10 && date === thanksgivingDate + 4) {
+        return {
+          isSpecial: true,
+          minOffers: 6,
+          maxOffers: 7,
+          deepDiscountBias: 0.95,
+          bannerText: 'CYBER MONDAY · Últimas horas de ofertas online antes de volver a precio regular',
+          topBarText: `${CONFIG.storeName} • CYBER MONDAY • Últimas horas de precios promocionales`,
+          bannerStyle: 'bg-slate-900 border-slate-800 text-emerald-300',
+          topBarStyle: 'bg-[#0F172A] text-emerald-300'
+        };
+      }
+
+      // Navidad (15 al 25 de diciembre)
+      if (month === 11 && date >= 15 && date <= 25) {
+        return {
+          isSpecial: true,
+          minOffers: 6,
+          maxOffers: 7,
+          deepDiscountBias: 0.88,
+          bannerText: 'ESPECIAL NAVIDAD · Estrena en estas fiestas con descuentos seleccionados',
+          topBarText: `${CONFIG.storeName} • Especial Navidad • Envíos a todo el Perú • WhatsApp: ${CONFIG.whatsappDisplay}`,
+          bannerStyle: 'bg-emerald-50 border-emerald-200 text-emerald-950',
+          topBarStyle: 'bg-[#064E3B] text-amber-200'
+        };
+      }
+
+      // Quincena (14-16) y Fin de Mes (28-31)
+      if ((date >= 14 && date <= 16) || (date >= 28 && date <= 31)) {
+        const isQuincena = date <= 16;
+        return {
+          isSpecial: true,
+          minOffers: 5,
+          maxOffers: 7,
+          deepDiscountBias: 0.80,
+          bannerText: isQuincena
+            ? 'ESPECIAL QUINCENA · Ofertas activas por días de pago'
+            : 'ESPECIAL FIN DE MES · Ofertas seleccionadas por cierre de mes',
+          topBarText: `${CONFIG.storeName} • ${isQuincena ? 'Especial Quincena' : 'Especial Fin de Mes'} • Envíos a todo el Perú`,
+          bannerStyle: 'bg-amber-50 border-amber-200 text-amber-950',
+          topBarStyle: 'bg-[#111827] text-white'
+        };
+      }
+
+      // Fin de semana (Viernes, Sábado, Domingo)
+      if (dayOfWeek === 5 || dayOfWeek === 6 || dayOfWeek === 0) {
+        return {
+          isSpecial: true,
+          minOffers: 4,
+          maxOffers: 6,
+          deepDiscountBias: 0.68,
+          bannerText: 'FIN DE SEMANA DE MODA · Prendas seleccionadas con descuento temporal',
+          topBarText: `${CONFIG.storeName} • Fin de Semana de Moda • Envíos a todo el Perú • WhatsApp: ${CONFIG.whatsappDisplay}`,
+          bannerStyle: 'bg-[#F6F6F6] border-[#E5E7EB] text-[#111827]',
+          topBarStyle: 'bg-[#111827] text-white'
+        };
+      }
+
+      // Días regulares de semana (Lunes a Jueves): 3 a 4 ofertas suaves/variadas
+      const decSuffix = month === 11 ? ' • Temporada Navideña' : '';
+      return {
+        isSpecial: false,
+        minOffers: 3,
+        maxOffers: 4,
+        deepDiscountBias: 0.52,
+        bannerText: '',
+        topBarText: `${CONFIG.storeName}${decSuffix} • Envíos a todo el Perú • Consultas directas por WhatsApp: ${CONFIG.whatsappDisplay}`,
+        bannerStyle: '',
+        topBarStyle: month === 11 ? 'bg-[#14261C] text-amber-100' : 'bg-[#111827] text-white'
+      };
+    }
+
+    // --- ADORNOS MINIMALISTAS AUTOMÁTICOS POR MES (12 MESES) ---
+    function applyMonthlyBoutiqueDecor(pTime, campaign) {
+      const { month } = pTime;
+      const logoBadge = document.getElementById('seasonal-logo-badge');
+      const cornerDecor = document.getElementById('header-corner-decor');
+      const topBar = document.getElementById('top-bar');
+      const topText = document.getElementById('top-announcement');
+      const campaignBanner = document.getElementById('event-campaign-banner');
+      const campaignText = document.getElementById('event-campaign-text');
+      const campaignIcon = document.getElementById('event-campaign-icon');
+
+      topBar.className = `${campaign.topBarStyle} text-[11px] sm:text-xs py-2 px-3 text-center transition-colors`;
+      topText.textContent = campaign.topBarText;
+
+      if (campaign.isSpecial && campaign.bannerText) {
+        campaignBanner.className = `mb-3 px-3.5 py-2 rounded-lg border flex items-center justify-between gap-2 text-xs sm:text-sm ${campaign.bannerStyle}`;
+        campaignText.textContent = campaign.bannerText;
+        campaignIcon.innerHTML = `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>`;
+        campaignBanner.classList.remove('hidden');
+      } else {
+        campaignBanner.classList.add('hidden');
+      }
+
+      // Telaraña fina solo en Octubre en la esquina superior izquierda del header
+      if (month === 9) {
+        cornerDecor.className = 'block absolute top-0 left-0 w-12 h-12 text-gray-300/80 pointer-events-none select-none overflow-hidden';
+        cornerDecor.innerHTML = `
+          <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.2" class="w-full h-full">
+            <path d="M0 0 L64 0 M0 0 L0 64 M0 0 L52 22 M0 0 L42 42 M0 0 L22 52" />
+            <path d="M14 0 Q12 10 0 14" />
+            <path d="M28 0 Q24 20 0 28" />
+            <path d="M44 0 Q36 32 0 44" />
+          </svg>
+        `;
+      } else {
+        cornerDecor.className = 'hidden';
+        cornerDecor.innerHTML = '';
+      }
+
+      // Iconos vectoriales discretos y elegantes al lado del logo según cada mes
+      const monthlyIcons = {
+        // Enero: Destellos Año Nuevo
+        0: `<span title="Feliz Año Nuevo"><svg class="w-5 h-5 text-amber-500" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l1.8 5.2L19 9l-5.2 1.8L12 16l-1.8-5.2L5 9l5.2-1.8L12 2zm7 12l.9 2.6L22.5 17.5l-2.6.9L19 21l-.9-2.6-2.6-.9 2.6-.9L19 14z"/></svg></span>`,
+        // Febrero: Corazones San Valentín
+        1: `<span title="Especial San Valentín"><svg class="w-5 h-5 text-rose-600" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg></span>`,
+        // Marzo: Hoja de Otoño
+        2: `<span title="Temporada Otoño"><svg class="w-5 h-5 text-amber-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg></span>`,
+        // Abril: Diamante boutique
+        3: `<span title="Colección Abril"><svg class="w-5 h-5 text-teal-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M6 3h12l4 6-10 12L2 9l4-6z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2 9h20M12 21L8 9l4-6 4 6-4 12"/></svg></span>`,
+        // Mayo: Rosa Día de la Madre
+        4: `<span title="Especial Día de la Madre"><svg class="w-5 h-5 text-pink-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path stroke-linecap="round" d="M12 12v9M12 16c-2.5 0-4-1.5-4-3M12 18c2.5 0 4-1.5 4-3"/></svg></span>`,
+        // Junio: Copo geométrico invierno
+        5: `<span title="Temporada Invierno"><svg class="w-5 h-5 text-slate-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" d="M12 2v20M2 12h20M4.93 4.93l14.14 14.14M19.07 4.93L4.93 19.07"/></svg></span>`,
+        // Julio: Escarapela Peruana (Fiestas Patrias)
+        6: `<span title="Felices Fiestas Patrias Perú"><svg class="w-5 h-5" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5" fill="#DC2626"/><circle cx="12" cy="12" r="6" fill="#FFFFFF"/><circle cx="12" cy="12" r="3" fill="#DC2626"/></svg></span>`,
+        // Agosto: Brisa y estrella
+        7: `<span title="Colección Agosto"><svg class="w-5 h-5 text-amber-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M17.7 7.7a2.5 2.5 0 1 1 1.8 4.3H2M9.6 4.6A2 2 0 1 1 11 8H2M12.6 19.4A2 2 0 1 0 14 16H2"/></svg></span>`,
+        // Septiembre: Flor de Primavera
+        8: `<span title="Temporada Primavera"><svg class="w-5 h-5 text-pink-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="2.5"/><path d="M12 4a2.5 2.5 0 0 1 2.5 2.5c0 1.38-2.5 3-2.5 3s-2.5-1.62-2.5-3A2.5 2.5 0 0 1 12 4zm0 16a2.5 2.5 0 0 1-2.5-2.5c0-1.38 2.5-3 2.5-3s2.5 1.62 2.5 3A2.5 2.5 0 0 1 12 20zM4 12a2.5 2.5 0 0 1 2.5-2.5c1.38 0 3 2.5 3 2.5s-1.62 2.5-3 2.5A2.5 2.5 0 0 1 4 12zm16 0a2.5 2.5 0 0 1-2.5 2.5c-1.38 0-3-2.5-3-2.5s1.62-2.5 3-2.5A2.5 2.5 0 0 1 20 12z"/></svg></span>`,
+        // Octubre: Mini calaverita lineal elegante (Halloween / Día de los Muertos)
+        9: `<span title="Especial Octubre"><svg class="w-5 h-5 text-gray-700" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3c-4.4 0-8 3.2-8 7.2 0 2.5 1.4 4.7 3.5 6v2.3c0 .8.7 1.5 1.5 1.5h6c.8 0 1.5-.7 1.5-1.5v-2.3c2.1-1.3 3.5-3.5 3.5-6C20 6.2 16.4 3 12 3z"/><circle cx="9.2" cy="10.5" r="1.4" fill="currentColor"/><circle cx="14.8" cy="10.5" r="1.4" fill="currentColor"/><path stroke-linecap="round" d="M10.5 16.5v2M13.5 16.5v2"/></svg></span>`,
+        // Noviembre: Etiqueta VIP Black Friday / Cyber
+        10: `<span title="Mes Black Friday & Cyber"><svg class="w-5 h-5 text-amber-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><circle cx="7" cy="7" r="1.5" fill="currentColor"/></svg></span>`,
+        // Diciembre: Campanas Navideñas Doradas con detalle verde (Activo hoy)
+        11: `<span title="Felices Fiestas · Navidad"><svg class="w-5 h-5 sm:w-6 sm:h-6" viewBox="0 0 28 28" fill="none"><path d="M11 6c-2.8 0-5 2.2-5 5v4.2L4.3 17c-.5.5-.1 1.4.6 1.4h12.2c.7 0 1.1-.9.6-1.4L16 15.2V11c0-2.8-2.2-5-5-5z" fill="#F59E0B" stroke="#B45309" stroke-width="1.4"/><circle cx="11" cy="19.6" r="1.5" fill="#B45309"/><path d="M18.5 8.5c2.2 0 4 1.8 4 4v3.4l1.3 1.4c.4.4.1 1.1-.5 1.1h-8.6" fill="#FBBF24" stroke="#B45309" stroke-width="1.3"/><path d="M11 4.5l3 2 3-2" stroke="#059669" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="14" cy="6.2" r="1.3" fill="#DC2626"/></svg></span>`
+      };
+
+      logoBadge.innerHTML = monthlyIcons[month] || '';
+    }
+
+    // --- MOTOR DE ROTACIÓN DE OFERTAS DENTRO DEL MARGEN DEL ADMINISTRADOR ---
+    function seededHash(str) {
+      let h = 2166136261;
+      for (let i = 0; i < str.length; i++) {
+        h ^= str.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return (h >>> 0) / 4294967296;
+    }
+
+    function computeDynamicPriceInMargin(product, seedKey, deepDiscountBias) {
+      const floorPrice = Number(product.price);
+      const regularPrice = Number(product.oldPrice);
+
+      if (!regularPrice || regularPrice <= floorPrice) {
+        return { displayPrice: floorPrice, regularPrice: floorPrice, discountPercent: 0 };
+      }
+
+      const spread = regularPrice - floorPrice;
+      const r = seededHash(`${product.sku}-price-${seedKey}`);
+
+      // Define qué tan cerca llega del piso (Precio actual) sin bajar jamás de él
+      let discountRatio;
+      if (r < deepDiscountBias * 0.55) {
+        // Llega hasta el piso exacto que puso el administrador (ej. 71.90, 98.00, 89.00)
+        discountRatio = 1.0;
+      } else if (r < deepDiscountBias) {
+        // Descuento fuerte intermedio (70% a 88% del margen permitido)
+        discountRatio = 0.72 + seededHash(`${product.sku}-mid-${seedKey}`) * 0.16;
+      } else {
+        // Descuento suave dentro del margen (38% a 68% del margen permitido)
+        discountRatio = 0.38 + seededHash(`${product.sku}-soft-${seedKey}`) * 0.30;
+      }
+
+      let candidate = regularPrice - spread * discountRatio;
+
+      // Redondeo comercial elegante terminado en .90 siempre respetando el piso y el techo
+      if (discountRatio < 0.99 && spread >= 2.5) {
+        const whole = Math.floor(candidate);
+        const charm90 = whole + 0.90;
+        if (charm90 >= floorPrice && charm90 <= regularPrice - 1) {
+          candidate = charm90;
+        } else if (whole - 0.10 >= floorPrice && whole - 0.10 <= regularPrice - 1) {
+          candidate = whole - 0.10;
+        } else {
+          candidate = Math.round(candidate * 10) / 10;
+        }
+      } else {
+        candidate = floorPrice;
+      }
+
+      // Candado absoluto: nunca menor al Precio actual ni mayor o igual al Precio antes
+      candidate = Math.max(floorPrice, Math.min(regularPrice - 0.50, candidate));
+      candidate = Number(candidate.toFixed(2));
+
+      const discountPercent = Math.max(
+        1,
+        Math.round(((regularPrice - candidate) / regularPrice) * 100)
+      );
+
+      return {
+        displayPrice: candidate,
+        regularPrice,
+        discountPercent
+      };
+    }
+
+    function recomputeActiveOffers() {
+      const pTime = getPeruTimeInfo();
+      const campaign = getActiveCampaignInfo(pTime);
+      applyMonthlyBoutiqueDecor(pTime, campaign);
+
+      const eligible = PRODUCTS.filter(p => {
+        if (isProductSoldOut(p)) return false;
+        const floor = Number(p.price || 0);
+        const ceiling = Number(p.oldPrice || 0);
+        return ceiling > floor && floor > 0;
+      });
+
+      const nextMap = {};
+
+      if (eligible.length > 0) {
+        // Cantidad variable entre minOffers y maxOffers (3 a 7 según día/evento)
+        const span = campaign.maxOffers - campaign.minOffers + 1;
+        const rawTarget = campaign.minOffers + Math.floor(seededHash(`count-${pTime.dayIndex}`) * span);
+        const targetCount = Math.min(eligible.length, rawTarget);
+
+        // Mitad de ofertas duran 48h y mitad duran 24h (rotación escalonada)
+        const count48 = targetCount >= 2 ? Math.max(1, Math.floor(targetCount / 2)) : 0;
+        const count24 = targetCount - count48;
+
+        // Selección determinista para el bloque de 48h
+        const sortedFor48 = [...eligible].sort(
+          (a, b) => seededHash(`${a.sku}-48-${pTime.block48Index}`) - seededHash(`${b.sku}-48-${pTime.block48Index}`)
+        );
+        const picked48 = sortedFor48.slice(0, count48);
+        const picked48Skus = new Set(picked48.map(p => p.sku));
+
+        // Selección determinista para el bloque relámpago de 24h (sin repetir las de 48h)
+        const remainingFor24 = eligible.filter(p => !picked48Skus.has(p.sku));
+        const sortedFor24 = [...remainingFor24].sort(
+          (a, b) => seededHash(`${a.sku}-24-${pTime.dayIndex}`) - seededHash(`${b.sku}-24-${pTime.dayIndex}`)
+        );
+        const picked24 = sortedFor24.slice(0, count24);
+
+        picked48.forEach(p => {
+          const pricing = computeDynamicPriceInMargin(p, `48-${pTime.block48Index}`, campaign.deepDiscountBias);
+          nextMap[p.sku] = {
+            isOffer: true,
+            durationHours: 48,
+            endsAtMs: pTime.endOf48hUtcMs,
+            displayPrice: pricing.displayPrice,
+            regularPrice: pricing.regularPrice,
+            discountPercent: pricing.discountPercent
+          };
+        });
+
+        picked24.forEach(p => {
+          const pricing = computeDynamicPriceInMargin(p, `24-${pTime.dayIndex}`, campaign.deepDiscountBias);
+          nextMap[p.sku] = {
+            isOffer: true,
+            durationHours: 24,
+            endsAtMs: pTime.endOf24hUtcMs,
+            displayPrice: pricing.displayPrice,
+            regularPrice: pricing.regularPrice,
+            discountPercent: pricing.discountPercent
+          };
+        });
+      }
+
+      ACTIVE_OFFERS_MAP = nextMap;
+      LAST_OFFER_SIGNATURE = `${pTime.dayIndex}-${Object.keys(nextMap).sort().join(',')}`;
+    }
+
+    function getProductOfferState(product) {
+      const floorPrice = Number(product.price || 0);
+      const ceilingPrice = Number(product.oldPrice || 0);
+      const hasMargin = !isProductSoldOut(product) && ceilingPrice > floorPrice && floorPrice > 0;
+
+      if (hasMargin && ACTIVE_OFFERS_MAP[product.sku]) {
+        return ACTIVE_OFFERS_MAP[product.sku];
+      }
+
+      // Cuando no está en rotación hoy, se muestra limpio a su precio regular (Precio antes si existe, sino Precio actual)
+      const normalPrice = hasMargin ? ceilingPrice : floorPrice;
+      return {
+        isOffer: false,
+        durationHours: 0,
+        endsAtMs: 0,
+        displayPrice: normalPrice,
+        regularPrice: normalPrice,
+        discountPercent: 0
+      };
+    }
+
+    function formatRemainingTime(endsAtMs) {
+      const diff = Math.max(0, endsAtMs - Date.now());
+      const totalSec = Math.floor(diff / 1000);
+      const days = Math.floor(totalSec / 86400);
+      const hours = Math.floor((totalSec % 86400) / 3600);
+      const mins = Math.floor((totalSec % 3600) / 60);
+      const secs = totalSec % 60;
+
+      const hh = String(hours).padStart(2, '0');
+      const mm = String(mins).padStart(2, '0');
+      const ss = String(secs).padStart(2, '0');
+
+      if (days > 0) {
+        return `Termina en ${days}d ${hh}h ${mm}m`;
+      }
+      return `Termina en ${hh}h ${mm}m ${ss}s`;
+    }
+
+    function startCountdownTicker() {
+      setInterval(() => {
+        const now = Date.now();
+        const nodes = document.querySelectorAll('[data-countdown-end]');
+        let expiredAny = false;
+
+        nodes.forEach(el => {
+          const endMs = Number(el.getAttribute('data-countdown-end') || 0);
+          if (!endMs) return;
+          if (now >= endMs) {
+            expiredAny = true;
+          } else {
+            el.textContent = formatRemainingTime(endMs);
+          }
+        });
+
+        if (expiredAny) {
+          recomputeActiveOffers();
+          renderCategoryTabs();
+          renderProductsGrid();
+          if (state.modalSku) {
+            openProductModal(state.modalSku);
+          }
+        }
+      }, 1000);
     }
 
     function trackStoreAnalytics() {
@@ -520,10 +1035,8 @@
 
       const result = ['Todo', ...orderedCategories];
 
-      const hasOffers = PRODUCTS.some(
-        p => !isProductSoldOut(p) && p.oldPrice && Number(p.oldPrice) > Number(p.price)
-      );
-      if (hasOffers) {
+      const hasActiveOffers = PRODUCTS.some(p => getProductOfferState(p).isOffer);
+      if (hasActiveOffers) {
         result.push('Ofertas');
       }
 
@@ -532,13 +1045,6 @@
 
     function formatSoles(value) {
       return `${CONFIG.currency} ${Number(value || 0).toFixed(2)}`;
-    }
-
-    function getDiscountPercent(price, oldPrice) {
-      const p = Number(price);
-      const old = Number(oldPrice);
-      if (!old || old <= p) return 0;
-      return Math.round(((old - p) / old) * 100);
     }
 
     function getSwatchStyle(colorObj) {
@@ -577,6 +1083,7 @@
 
     function buildWhatsAppProductLink(product) {
       const soldOut = isProductSoldOut(product);
+      const offer = getProductOfferState(product);
       const colorIndex = state.selectedColorBySku[product.sku] || 0;
       const colorLabel = product.colors && product.colors[colorIndex]
         ? product.colors[colorIndex].name
@@ -595,13 +1102,17 @@
         return `https://wa.me/${CONFIG.whatsappNumber}?text=${encodeURIComponent(soldOutLines.join('\n'))}`;
       }
 
+      const priceNote = offer.isOffer
+        ? `${formatSoles(offer.displayPrice)} (Oferta -${offer.discountPercent}%)`
+        : formatSoles(offer.displayPrice);
+
       const textLines = [
         `Hola *${CONFIG.storeName}*, me interesa consultar disponibilidad de esta prenda:`,
         '',
         `• *Prenda:* ${product.name}`,
         `• *Color:* ${colorLabel}`,
         `• *Talla:* ${chosenSize}`,
-        `• *Precio:* ${formatSoles(product.price)}`,
+        `• *Precio:* ${priceNote}`,
         '',
         '¿Tienen stock disponible y cómo coordinamos el envío? Gracias.'
       ];
@@ -772,7 +1283,7 @@
 
         if (!state.savedOnly && state.category !== 'Todo') {
           if (state.category === 'Ofertas') {
-            if (isProductSoldOut(p) || !p.oldPrice || Number(p.oldPrice) <= Number(p.price)) return false;
+            if (!getProductOfferState(p).isOffer) return false;
           } else if (p.category !== state.category) {
             return false;
           }
@@ -794,9 +1305,13 @@
       });
 
       if (state.sort === 'price-asc') {
-        filtered = [...filtered].sort((a, b) => Number(a.price) - Number(b.price));
+        filtered = [...filtered].sort(
+          (a, b) => getProductOfferState(a).displayPrice - getProductOfferState(b).displayPrice
+        );
       } else if (state.sort === 'price-desc') {
-        filtered = [...filtered].sort((a, b) => Number(b.price) - Number(a.price));
+        filtered = [...filtered].sort(
+          (a, b) => getProductOfferState(b).displayPrice - getProductOfferState(a).displayPrice
+        );
       }
 
       itemsCount.textContent = `${filtered.length} ${filtered.length === 1 ? 'prenda' : 'prendas'}`;
@@ -811,8 +1326,8 @@
 
       grid.innerHTML = filtered.map(product => {
         const soldOut = isProductSoldOut(product);
+        const offer = getProductOfferState(product);
         const rawTag = (product.tag || '').trim();
-        const discount = getDiscountPercent(product.price, product.oldPrice);
         const isSaved = state.savedSkus.includes(product.sku);
         const colorIdx = state.selectedColorBySku[product.sku] || 0;
         const pickedSize = state.selectedSizeBySku[product.sku] || '';
@@ -823,12 +1338,24 @@
         const activePhoto = photos[photoIdx] || photos[0];
         const waHref = buildWhatsAppProductLink(product);
 
-        const discountBadgeHtml = (!soldOut && discount > 0)
-          ? `<span class="absolute top-2 left-2 z-10 px-1.5 py-0.5 rounded bg-[#DC2626] text-white text-[10px] sm:text-xs font-bold leading-none shadow-sm">-${discount}%</span>`
+        const discountBadgeHtml = (!soldOut && offer.isOffer && offer.discountPercent > 0)
+          ? `<span class="absolute top-2 left-2 z-10 px-1.5 py-0.5 rounded bg-[#DC2626] text-white text-[10px] sm:text-xs font-bold leading-none shadow-sm">-${offer.discountPercent}%</span>`
           : '';
 
         const bottomTagHtml = rawTag
           ? `<span class="absolute bottom-2 right-2 z-10 px-2 py-0.5 rounded ${getTagBadgeStyle(rawTag)} text-[10px] sm:text-xs font-bold leading-none tracking-wide uppercase shadow-sm">${rawTag}</span>`
+          : '';
+
+        // Reloj de cuenta regresiva donde antes estaba el SKU (solo si tiene oferta activa)
+        const countdownSlotHtml = (!soldOut && offer.isOffer)
+          ? `
+            <div class="mb-1 flex items-center gap-1 text-[10px] sm:text-[11px] font-semibold text-amber-700">
+              <svg class="w-3 h-3 shrink-0 text-amber-600" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+              <span data-countdown-end="${offer.endsAtMs}" class="tabular-nums truncate">${formatRemainingTime(offer.endsAtMs)}</span>
+            </div>
+          `
           : '';
 
         const dotsHtml = photos.length > 1
@@ -883,6 +1410,8 @@
               </div>
 
               <div class="p-2.5 sm:p-3 pb-1.5">
+                ${countdownSlotHtml}
+
                 <h2
                   onclick="openProductModal('${product.sku}')"
                   title="${product.name}"
@@ -892,14 +1421,14 @@
                 </h2>
 
                 <div class="mt-1.5 flex flex-wrap items-baseline gap-1.5">
-                  <span class="text-sm sm:text-base font-extrabold ${soldOut ? 'text-gray-400' : (discount > 0 ? 'text-[#DC2626]' : 'text-[#111827]')}">
-                    ${formatSoles(product.price)}
+                  <span class="text-sm sm:text-base font-extrabold ${soldOut ? 'text-gray-400' : (offer.isOffer ? 'text-[#DC2626]' : 'text-[#111827]')}">
+                    ${formatSoles(offer.displayPrice)}
                   </span>
-                  ${discount > 0 ? `
+                  ${(!soldOut && offer.isOffer) ? `
                     <span class="text-[11px] sm:text-xs text-gray-400 line-through">
-                      ${formatSoles(product.oldPrice)}
+                      ${formatSoles(offer.regularPrice)}
                     </span>
-                    ${!soldOut ? `<span class="text-[10px] font-bold text-[#DC2626] bg-red-50 px-1 rounded">-${discount}%</span>` : ''}
+                    <span class="text-[10px] font-bold text-[#DC2626] bg-red-50 px-1 rounded">-${offer.discountPercent}%</span>
                   ` : ''}
                 </div>
 
@@ -1034,12 +1563,12 @@
       state.modalPhotoIdx = state.activeCardPhotoBySku[sku] || 0;
 
       const soldOut = isProductSoldOut(product);
+      const offer = getProductOfferState(product);
       const rawTag = (product.tag || '').trim();
-      const discount = getDiscountPercent(product.price, product.oldPrice);
 
       const discountBadge = document.getElementById('modal-discount-badge');
-      if (!soldOut && discount > 0) {
-        discountBadge.textContent = `-${discount}%`;
+      if (!soldOut && offer.isOffer && offer.discountPercent > 0) {
+        discountBadge.textContent = `-${offer.discountPercent}%`;
         discountBadge.classList.remove('hidden');
       } else {
         discountBadge.classList.add('hidden');
@@ -1055,24 +1584,35 @@
 
       document.getElementById('modal-category').textContent = product.category;
       document.getElementById('modal-title').textContent = product.name;
-      document.getElementById('modal-price').textContent = formatSoles(product.price);
-      document.getElementById('modal-summary').textContent = product.summary || '';
+
+      const modalPriceEl = document.getElementById('modal-price');
+      modalPriceEl.textContent = formatSoles(offer.displayPrice);
+      modalPriceEl.className = `text-xl sm:text-2xl font-extrabold ${
+        soldOut ? 'text-gray-400' : (offer.isOffer ? 'text-[#DC2626]' : 'text-[#111827]')
+      }`;
 
       const oldPriceEl = document.getElementById('modal-old-price');
       const discountPill = document.getElementById('modal-discount-pill');
-      if (discount > 0) {
-        oldPriceEl.textContent = formatSoles(product.oldPrice);
+      const countdownBox = document.getElementById('modal-countdown-box');
+      const countdownText = document.getElementById('modal-countdown-text');
+
+      if (!soldOut && offer.isOffer && offer.discountPercent > 0) {
+        oldPriceEl.textContent = formatSoles(offer.regularPrice);
         oldPriceEl.classList.remove('hidden');
-        if (!soldOut) {
-          discountPill.textContent = `-${discount}%`;
-          discountPill.classList.remove('hidden');
-        } else {
-          discountPill.classList.add('hidden');
-        }
+        discountPill.textContent = `-${offer.discountPercent}%`;
+        discountPill.classList.remove('hidden');
+
+        countdownText.setAttribute('data-countdown-end', String(offer.endsAtMs));
+        countdownText.textContent = `⏳ ${formatRemainingTime(offer.endsAtMs)}`;
+        countdownBox.classList.remove('hidden');
       } else {
         oldPriceEl.classList.add('hidden');
         discountPill.classList.add('hidden');
+        countdownText.removeAttribute('data-countdown-end');
+        countdownBox.classList.add('hidden');
       }
+
+      document.getElementById('modal-summary').textContent = product.summary || '';
 
       const highlightsEl = document.getElementById('modal-highlights');
       if (product.highlights && product.highlights.length > 0) {
@@ -1265,6 +1805,7 @@
         if (state.activeCardPhotoBySku[p.sku] === undefined) state.activeCardPhotoBySku[p.sku] = 0;
       });
 
+      recomputeActiveOffers();
       renderCategoryTabs();
       renderQuickSizePills();
       updateSavedHeaderState();
@@ -1277,8 +1818,10 @@
       document.getElementById('store-logo').textContent = CONFIG.storeName;
       document.getElementById('footer-store-name').textContent = CONFIG.storeName;
       document.getElementById('footer-copy-name').textContent = CONFIG.storeName;
-      document.getElementById('top-announcement').textContent =
-        `${CONFIG.storeName} • Envíos a todo el Perú • Consultas directas por WhatsApp: ${CONFIG.whatsappDisplay}`;
+
+      const pTime = getPeruTimeInfo();
+      const campaign = getActiveCampaignInfo(pTime);
+      applyMonthlyBoutiqueDecor(pTime, campaign);
 
       const generalWa = buildWhatsAppGeneralLink();
       document.getElementById('header-wa-btn').href = generalWa;
@@ -1290,6 +1833,7 @@
       footerPhone.textContent = CONFIG.whatsappDisplay;
 
       loadCatalogData();
+      startCountdownTicker();
 
       const inputDesktop = document.getElementById('search-input-desktop');
       const inputMobile = document.getElementById('search-input-mobile');
